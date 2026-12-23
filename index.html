@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>722 MARKET</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#fff);
+  --tx:var(--tg-theme-text-color,#111);
+  --hint:var(--tg-theme-hint-color,#888);
+  --btn:var(--tg-theme-button-color,#2a7de1);
+  --btntx:var(--tg-theme-button-text-color,#fff);
+  --card:var(--tg-theme-secondary-bg-color,#f1f2f4);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:70px}
+header{position:sticky;top:0;background:var(--bg);padding:10px 10px 4px;z-index:5}
+h1{font-size:18px;margin:0 0 8px}
+input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #ccc;font-size:15px;background:var(--card);color:var(--tx);margin-bottom:10px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px}
+.cat{white-space:nowrap;padding:7px 12px;border-radius:16px;background:var(--card);border:none;color:var(--tx);font-size:14px}
+.cat.on{background:var(--btn);color:var(--btntx)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.card{background:var(--card);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.emoji{font-size:30px;text-align:center}
+.name{font-weight:600;font-size:14px}
+.unit{font-size:12px;color:var(--hint)}
+.price{font-weight:700;font-size:14px}
+.old{text-decoration:line-through;color:var(--hint);font-size:12px;margin-right:4px}
+.badge{color:#d62828;font-size:11px;font-weight:600}
+.qty{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.qty button{width:34px;height:34px;border-radius:50%;border:none;background:var(--btn);color:var(--btntx);font-size:18px}
+.qty span{font-weight:600}
+.bar{position:fixed;bottom:0;left:0;right:0;background:var(--btn);color:var(--btntx);padding:15px;text-align:center;font-weight:600;border:none;font-size:16px;display:none}
+.empty{text-align:center;color:var(--hint);padding:30px}
+.pad{padding:12px}
+.primary{width:100%;padding:14px;border:none;border-radius:12px;background:var(--btn);color:var(--btntx);font-size:16px;font-weight:600}
+.link{background:none;border:none;color:var(--btn);font-size:15px;padding:8px 0}
+.line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--card);font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="shop">
+  <header>
+    <h1>🛒 722 MARKET</h1>
+    <input id="search" placeholder="🔍 Mahsulot qidirish...">
+    <div class="cats" id="cats"></div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">Hech narsa topilmadi</div>
+</div>
+
+<div id="checkout" style="display:none" class="pad">
+  <h1>✅ Buyurtma</h1>
+  <div id="summary"></div>
+  <p><b id="total"></b></p>
+  <input id="phone" placeholder="Telefon: +998901234567" inputmode="tel">
+  <textarea id="addr" rows="3" placeholder="Yetkazib berish manzili"></textarea>
+  <button class="primary" id="send">Buyurtma berish</button>
+  <button class="link" id="back">← Orqaga</button>
+</div>
+
+<button class="bar" id="bar"></button>
+
+<script>
+const PRODUCTS = [
+  {id:"1",name:"Non (tandir)",unit:"1 dona",price:5000,old:0,cat:"🍞 Non",emoji:"🍞"},
+  {id:"2",name:"Patir (durdak)",unit:"1 dona",price:10000,old:0,cat:"🍞 Non",emoji:"🍞"},
+  {id:"3",name:"Buxanka non",unit:"1 dona",price:3000,old:0,cat:"🍞 Non",emoji:"🍞"},
+  {id:"4",name:"Sut",unit:"1 l",price:12000,old:0,cat:"🥛 Sut mahsulotlari",emoji:"🥛"},
+  {id:"5",name:"Tuxum",unit:"10 dona",price:15000,old:0,cat:"🥛 Sut mahsulotlari",emoji:"🥚"},
+  {id:"6",name:"Moloko",unit:"400 g",price:10000,old:0,cat:"🥛 Sut mahsulotlari",emoji:"🥛"},
+  {id:"7",name:"Moloko",unit:"600 g",price:15000,old:0,cat:"🥛 Sut mahsulotlari",emoji:"🥛"},
+  {id:"8",name:"Moloko",unit:"1 kg",price:25000,old:0,cat:"🥛 Sut mahsulotlari",emoji:"🥛"},
+  {id:"9",name:"Olma",unit:"1 kg",price:14000,old:17000,cat:"🍎 Meva va sabzavot",emoji:"🍎"},
+  {id:"10",name:"Guruch Nukus",unit:"1 kg",price:8000,old:0,cat:"🌾 Bakaleya",emoji:"🌾"},
+  {id:"11",name:"Guruch Alanga",unit:"1 kg",price:11000,old:0,cat:"🌾 Bakaleya",emoji:"🌾"},
+  {id:"12",name:"Guruch Lazer",unit:"1 kg",price:15000,old:0,cat:"🌾 Bakaleya",emoji:"🌾"},
+  {id:"13",name:"Doktorskiy",unit:"1 kg",price:40000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"14",name:"Salyami",unit:"1 kg",price:35000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"15",name:"Sosiska",unit:"1 kg",price:40000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"16",name:"Coca-Cola",unit:"0.5 l",price:7000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"17",name:"Coca-Cola",unit:"1 l",price:10000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"18",name:"Coca-Cola",unit:"1.5 l",price:14000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"19",name:"Fanta",unit:"0.5 l",price:7000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"20",name:"Fanta",unit:"1 l",price:10000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"21",name:"Fanta",unit:"1.5 l",price:14000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"22",name:"Pepsi",unit:"0.5 l",price:7000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"23",name:"Pepsi",unit:"1 l",price:10000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"24",name:"Pepsi",unit:"1.5 l",price:12000,old:14000,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"25",name:"Humson",unit:"1 l",price:5000,old:0,cat:"🥤 Ichimliklar",emoji:"🧃"},
+  {id:"26",name:"Vafli",unit:"1 dona",price:28000,old:0,cat:"🍪 Pecheniya mahsulotlari",emoji:"🍪"},
+  {id:"27",name:"Quruq pechenye",unit:"1 dona",price:22000,old:0,cat:"🍪 Pecheniya mahsulotlari",emoji:"🍪"},
+  {id:"28",name:"Bruni",unit:"1 dona",price:45000,old:0,cat:"🍪 Pecheniya mahsulotlari",emoji:"🍪"},
+  {id:"29",name:"Miller",unit:"1 dona",price:55000,old:0,cat:"🍪 Pecheniya mahsulotlari",emoji:"🍪"},
+  {id:"30",name:"Step",unit:"1 dona",price:60000,old:0,cat:"🍫 Shirinliklar",emoji:"🍫"},
+  {id:"31",name:"Snickers",unit:"1 dona",price:80000,old:0,cat:"🍫 Shirinliklar",emoji:"🍫"},
+  {id:"32",name:"Vecher",unit:"1 dona",price:25000,old:0,cat:"🍫 Shirinliklar",emoji:"🍫"},
+  {id:"33",name:"Notoboom",unit:"1 dona",price:30000,old:0,cat:"🍫 Shirinliklar",emoji:"🍫"},
+  {id:"34",name:"Bounty",unit:"1 dona",price:9000,old:12000,cat:"🍫 Shirinliklar",emoji:"🍫"},
+  {id:"35",name:"O'rak go'shti",unit:"1 kg",price:31000,old:37000,cat:"🥩 Go'sht mahsulotlari",emoji:"🥩"},
+  {id:"36",name:"Qatiq",unit:"1 dona",price:4000,old:5000,cat:"🥛 Sut mahsulotlari",emoji:"🥛"},
+  {id:"37",name:"Shakar",unit:"1 kg",price:9999,old:12000,cat:"🌾 Bakaleya",emoji:"🧂"},
+  {id:"38",name:"Novot",unit:"1 kg",price:13000,old:16000,cat:"🍫 Shirinliklar",emoji:"🍫"}
+];
+
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const BY_ID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+const CATS = [...new Set(PRODUCTS.map(p => p.cat))];
+let cat = "Hammasi";
+let search = "";
+let cart = JSON.parse(localStorage.getItem("cart722") || "{}");
+
+const fmt = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+const norm = s => s.toLowerCase().replace(/[-\s]/g, "");
+const save = () => localStorage.setItem("cart722", JSON.stringify(cart));
+const cartCount = () => Object.values(cart).reduce((s, q) => s + q, 0);
+const cartTotal = () => Object.entries(cart).reduce((s, [id, q]) => s + BY_ID[id].price * q, 0);
+
+function change(id, d) {
+  cart[id] = (cart[id] || 0) + d;
+  if (cart[id] <= 0) delete cart[id];
+  save();
+  render();
+}
+
+function render() {
+  document.getElementById("cats").innerHTML =
+    ["Hammasi", ...CATS].map(c =>
+      `<button class="cat ${c === cat ? "on" : ""}" data-c="${c}">${c}</button>`).join("");
+
+  const q = norm(search);
+  const list = PRODUCTS.filter(p =>
+    (cat === "Hammasi" || p.cat === cat) && (!q || norm(p.name).includes(q)));
+
+  document.getElementById("grid").innerHTML = list.map(p => `
+    <div class="card">
+      <div class="emoji">${p.emoji}</div>
+      <div class="name">${p.name}</div>
+      <div class="unit">${p.unit}</div>
+      ${p.old > p.price ? `<div><span class="old">${fmt(p.old)}</span><span class="badge">🔥 Aksiya</span></div>` : ""}
+      <div class="price">${fmt(p.price)}</div>
+      <div class="qty">
+        <button data-id="${p.id}" data-d="-1">−</button>
+        <span>${cart[p.id] || 0}</span>
+        <button data-id="${p.id}" data-d="1">+</button>
+      </div>
+    </div>`).join("");
+
+  document.getElementById("empty").style.display = list.length ? "none" : "block";
+
+  const bar = document.getElementById("bar");
+  const n = cartCount();
+  if (n) {
+    bar.style.display = "block";
+    bar.textContent = `🧺 ${n} ta · ${fmt(cartTotal())} — Buyurtma berish`;
+  } else {
+    bar.style.display = "none";
+  }
+}
+
+function showCheckout() {
+  const lines = Object.entries(cart).map(([id, q]) => {
+    const p = BY_ID[id];
+    return `<div class="line"><span>${p.name} ${p.unit} × ${q}</span><span>${fmt(p.price * q)}</span></div>`;
+  }).join("");
+  document.getElementById("summary").innerHTML = lines;
+  document.getElementById("total").textContent = "Jami: " + fmt(cartTotal());
+  document.getElementById("shop").style.display = "none";
+  document.getElementById("bar").style.display = "none";
+  document.getElementById("checkout").style.display = "block";
+}
+
+function showShop() {
+  document.getElementById("checkout").style.display = "none";
+  document.getElementById("shop").style.display = "block";
+  render();
+}
+
+function submit() {
+  const phone = document.getElementById("phone").value.trim();
+  const addr = document.getElementById("addr").value.trim();
+  if (phone.replace(/\D/g, "").length < 9) { alert("Telefon raqamini to'g'ri kiriting"); return; }
+  if (!addr) { alert("Manzilni yozing"); return; }
+  const payload = {
+    phone, addr,
+    items: Object.entries(cart).map(([id, q]) => ({ id, q })),
+    total: cartTotal()
+  };
+  const data = JSON.stringify(payload);
+  if (tg) {
+    tg.sendData(data);
+  } else {
+    alert(data);
+  }
+}
+
+document.getElementById("cats").addEventListener("click", e => {
+  const b = e.target.closest("[data-c]");
+  if (b) { cat = b.dataset.c; render(); }
+});
+document.getElementById("grid").addEventListener("click", e => {
+  const b = e.target.closest("[data-id]");
+  if (b) change(b.dataset.id, parseInt(b.dataset.d, 10));
+});
+document.getElementById("search").addEventListener("input", e => {
+  search = e.target.value; render();
+});
+document.getElementById("bar").addEventListener("click", showCheckout);
+document.getElementById("back").addEventListener("click", showShop);
+document.getElementById("send").addEventListener("click", submit);
+
+render();
+</script>
+</body>
+</html>
