@@ -124,9 +124,59 @@ const PRODUCTS = [
   {id:"33",name:"Notoboom",unit:"1 dona",price:30000,old:0,cat:"🍫 Shirinliklar",emoji:"🍫"},
   {id:"34",name:"Bounty",unit:"1 dona",price:9000,old:12000,cat:"🍫 Shirinliklar",emoji:"🍫"},
   {id:"35",name:"O'rak go'shti",unit:"1 kg",price:31000,old:37000,cat:"🥩 Go'sht mahsulotlari",emoji:"🥩"},
-  {id:"36",name:"Qatiq",unit:"1 dona",price:4000,old:5000,cat:"🥛 Sut mahsulotlari",emoji:"🥛"},
+  {id:"36",name:"Qatiq",unit:"1 dona",price:4000,old:5000,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🥛"},
   {id:"37",name:"Shakar",unit:"1 kg",price:9999,old:12000,cat:"🌾 Bakaleya",emoji:"🧂"},
-  {id:"38",name:"Novot",unit:"1 kg",price:13000,old:16000,cat:"🍫 Shirinliklar",emoji:"🍫"}
+  {id:"38",name:"Novot",unit:"1 kg",price:13000,old:16000,cat:"🍫 Shirinliklar",emoji:"🍫"},
+  {id:"39",name:"Banan",unit:"1 kg",price:20000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍌"},
+  {id:"40",name:"Ananas",unit:"1 dona",price:18000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍍"},
+  {id:"41",name:"Kivi",unit:"1 kg",price:25000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥝"},
+  {id:"42",name:"Apelsin",unit:"1 kg",price:19000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍊"},
+  {id:"43",name:"Mandarin",unit:"1 kg",price:24000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍊"},
+  {id:"44",name:"Limon",unit:"1 kg",price:20000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍋"},
+  {id:"45",name:"Uzum",unit:"1 kg",price:15000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍇"},
+  {id:"46",name:"Nok",unit:"1 kg",price:0,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍐"},
+  {id:"47",name:"Shaftoli",unit:"1 kg",price:3000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍑"},
+  {id:"48",name:"Anor",unit:"1 kg",price:17000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍎"},
+  {id:"49",name:"Qulupnay",unit:"1 kg",price:150000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍓"},
+  {id:"50",name:"Tarvuz",unit:"1 kg",price:50000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍉"},
+  {id:"51",name:"Qovun",unit:"1 kg",price:5000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍈"},
+  {id:"52",name:"Behi",unit:"1 kg",price:8000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍐"},
+  {id:"53",name:"Gilos",unit:"1 kg",price:40000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍒"},
+  {id:"54",name:"Kartoshka",unit:"1 kg",price:3000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥔"},
+  {id:"55",name:"Piyoz",unit:"1 kg",price:5000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🧅"},
+  {id:"56",name:"Sabzi",unit:"1 kg",price:7000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥕"},
+  {id:"57",name:"Pomidor",unit:"1 kg",price:15000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍅"},
+  {id:"58",name:"Bodring",unit:"1 kg",price:10000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥒"},
+  {id:"59",name:"Sarimsoq",unit:"1 kg",price:14000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🧄"},
+  {id:"60",name:"Karam",unit:"1 kg",price:10000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥬"},
+  {id:"61",name:"Qalampir",unit:"1 kg",price:5000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🫑"},
+  {id:"62",name:"Baqlajon",unit:"1 kg",price:6000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍆"},
+  {id:"63",name:"Kabachok",unit:"1 kg",price:0,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥒"},
+  {id:"64",name:"Lavlagi",unit:"1 kg",price:5000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥕"},
+  {id:"65",name:"Ko'kat (kashnich, shivit)",unit:"1 bog'",price:2000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🌿"},
+  {id:"66",name:"Servelat",unit:"1 kg",price:45000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"67",name:"Pishirilgan kolbasa",unit:"1 kg",price:60000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"68",name:"Dudlangan kolbasa",unit:"1 kg",price:55000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"69",name:"Frankfurter sosiska",unit:"1 kg",price:40000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"71",name:"Qaymoq 200 g",unit:"200 g",price:10000,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🥛"},
+  {id:"72",name:"Qaymoq 400 g",unit:"400 g",price:15000,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🥛"},
+  {id:"73",name:"Sariyog' 200 g",unit:"200 g",price:20000,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🧈"},
+  {id:"74",name:"Sariyog' 500 g",unit:"500 g",price:0,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🧈"},
+  {id:"75",name:"O'simlik yog'i 1 l",unit:"1 l",price:18000,old:0,cat:"🫙 Yog'lar",emoji:"🫙"},
+  {id:"76",name:"O'simlik yog'i 5 l",unit:"5 l",price:75000,old:0,cat:"🫙 Yog'lar",emoji:"🫙"},
+  {id:"77",name:"Margarin 200 g",unit:"200 g",price:25000,old:0,cat:"🫙 Yog'lar",emoji:"🧈"},
+  {id:"78",name:"Napoleon tort",unit:"1 dona",price:15000,old:0,cat:"🎂 Tortlar",emoji:"🎂"},
+  {id:"79",name:"Medovik tort",unit:"1 dona",price:15000,old:0,cat:"🎂 Tortlar",emoji:"🎂"},
+  {id:"80",name:"Shokoladli tort",unit:"1 dona",price:15000,old:0,cat:"🎂 Tortlar",emoji:"🎂"},
+  {id:"81",name:"Chizkeyk",unit:"1 dona",price:20000,old:0,cat:"🎂 Tortlar",emoji:"🍰"},
+  {id:"82",name:"Bisquit tort",unit:"1 dona",price:20000,old:0,cat:"🎂 Tortlar",emoji:"🎂"},
+  {id:"83",name:"Qaymoqli tort",unit:"1 dona",price:25000,old:0,cat:"🎂 Tortlar",emoji:"🎂"},
+  {id:"84",name:"Sof ichimlik suvi",unit:"0.5 l",price:3000,old:0,cat:"💧 Suvlar",emoji:"💧"},
+  {id:"85",name:"Sof ichimlik suvi",unit:"1.5 l",price:5000,old:0,cat:"💧 Suvlar",emoji:"💧"},
+  {id:"86",name:"Sof ichimlik suvi",unit:"5 l",price:8000,old:0,cat:"💧 Suvlar",emoji:"💧"},
+  {id:"87",name:"Gazsiz mineral suv",unit:"0.5 l",price:3000,old:0,cat:"💧 Suvlar",emoji:"💧"},
+  {id:"88",name:"Gazli mineral suv",unit:"0.5 l",price:4000,old:0,cat:"💧 Suvlar",emoji:"💧"},
+  {id:"89",name:"Gazli mineral suv",unit:"1.5 l",price:5000,old:0,cat:"💧 Suvlar",emoji:"💧"}
 ];
 
 // Rasmli mahsulotlar: id -> repodagi rasm fayli
@@ -144,13 +194,14 @@ const IMG = {
 };
 
 // Kg yoki litr bilan sotiladigan mahsulotlar (summa bo'yicha olish mumkin)
-const WEIGHED = new Set(["4","9","10","11","12","13","14","15","35","37","38"]);
+const WEIGHED = new Set(["4","9","10","11","12","13","14","15","35","37","38","39","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","66","67","68","69"]);
 
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
 const BY_ID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
-const CATS = [...new Set(PRODUCTS.map(p => p.cat))];
+const ACTIVE = PRODUCTS.filter(p => p.price > 0);
+const CATS = [...new Set(ACTIVE.map(p => p.cat))];
 
 // Har bo'limning rangi (kartochka va bo'lim tugmasi uchun)
 const CAT_BG = {
@@ -162,7 +213,11 @@ const CAT_BG = {
   "🥤 Ichimliklar": "#d6e9ff",
   "🍪 Pecheniya mahsulotlari": "#ffe3c2",
   "🍫 Shirinliklar": "#ead6f5",
-  "🥩 Go'sht mahsulotlari": "#f7c9c9"
+  "🥩 Go'sht mahsulotlari": "#f7c9c9",
+  "🧈 Qatiq, qaymoq, sariyog'": "#fff8dc",
+  "🫙 Yog'lar": "#f5efd6",
+  "💧 Suvlar": "#d8f0ff",
+  "🎂 Tortlar": "#ffe0ef"
 };
 let cat = "Hammasi";
 let search = "";
@@ -188,7 +243,7 @@ function render() {
       `<button class="cat ${c === cat ? "on" : ""}" style="background:${CAT_BG[c] || 'var(--card)'}" data-c="${c}">${c}</button>`).join("");
 
   const q = norm(search);
-  const list = PRODUCTS.filter(p =>
+  const list = ACTIVE.filter(p =>
     (cat === "Hammasi" || p.cat === cat) && (!q || norm(p.name).includes(q)));
 
   document.getElementById("grid").innerHTML = list.map(p => {
