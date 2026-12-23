@@ -24,7 +24,8 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #ccc;
 .cat.on{background:var(--btn);color:var(--btntx)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
 .card{background:var(--card);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
-.emoji{font-size:30px;text-align:center}
+.card img{width:100%;height:110px;object-fit:cover;border-radius:8px}
+.emoji{font-size:30px;text-align:center;height:110px;display:flex;align-items:center;justify-content:center}
 .name{font-weight:600;font-size:14px}
 .unit{font-size:12px;color:var(--hint)}
 .price{font-weight:700;font-size:14px}
@@ -107,6 +108,17 @@ const PRODUCTS = [
   {id:"38",name:"Novot",unit:"1 kg",price:13000,old:16000,cat:"🍫 Shirinliklar",emoji:"🍫"}
 ];
 
+// Rasmli mahsulotlar: id -> repodagi rasm fayli (nomi aynan shunday bo'lishi kerak)
+const IMG = {
+  "1":"non.jpg",
+  "2":"loggawiggler-bread-196511_1920.jpg",
+  "4":"tanrica-ai-generated-8711485_1920.png",
+  "5":"tuxum.jpg",
+  "9":"olma.jpg",
+  "10":"guruch.jpg",
+  "33":"wikimediaimages-chocolate-2202123_1920.jpg"
+};
+
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
@@ -140,7 +152,9 @@ function render() {
 
   document.getElementById("grid").innerHTML = list.map(p => `
     <div class="card">
-      <div class="emoji">${p.emoji}</div>
+      ${IMG[p.id]
+        ? `<img src="${IMG[p.id]}" alt="${p.name}">`
+        : `<div class="emoji">${p.emoji}</div>`}
       <div class="name">${p.name}</div>
       <div class="unit">${p.unit}</div>
       ${p.old > p.price ? `<div><span class="old">${fmt(p.old)}</span><span class="badge">🔥 Aksiya</span></div>` : ""}
