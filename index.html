@@ -41,6 +41,12 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #ccc;
 .primary{width:100%;padding:14px;border:none;border-radius:12px;background:var(--btn);color:var(--btntx);font-size:16px;font-weight:600}
 .link{background:none;border:none;color:var(--btn);font-size:15px;padding:8px 0}
 .line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--card);font-size:14px}
+.seg{display:flex;gap:6px;margin:10px 0}
+.segb{flex:1;padding:10px;border-radius:10px;border:1px solid var(--card);background:var(--card);color:var(--tx);font-size:14px}
+.segb.on{background:var(--btn);color:var(--btntx);border-color:var(--btn)}
+.note{font-size:13px;color:var(--hint);white-space:pre-line;margin:6px 0}
+#hours{font-weight:600;color:var(--tx)}
+button:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -57,10 +63,24 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #ccc;
 
 <div id="checkout" style="display:none" class="pad">
   <h1>✅ Buyurtma</h1>
+  <div class="note" id="hours"></div>
   <div id="summary"></div>
+  <div class="seg">
+    <button id="t-del" class="segb on">🚚 Yetkazib berish</button>
+    <button id="t-pick" class="segb">🏃 Olib ketish</button>
+  </div>
+  <p class="note" id="feeinfo"></p>
   <p><b id="total"></b></p>
+  <p class="note" id="bonusinfo"></p>
   <input id="phone" placeholder="Telefon: +998901234567" inputmode="tel">
-  <textarea id="addr" rows="3" placeholder="Yetkazib berish manzili"></textarea>
+  <div id="addrbox">
+    <button class="link" id="saved" style="display:none">📌 Oldingi manzil</button>
+    <textarea id="addr" rows="3" placeholder="Yetkazib berish manzili"></textarea>
+  </div>
+  <div class="seg">
+    <button id="p-cash" class="segb on">💵 Naqd</button>
+    <button id="p-card" class="segb">💳 Karta</button>
+  </div>
   <button class="primary" id="send">Buyurtma berish</button>
   <button class="link" id="back">← Orqaga</button>
 </div>
@@ -187,16 +207,65 @@ function render() {
   }
 }
 
+const DELIVERY_MIN = 50000, DELIVERY_FEE = 5000, FREE_FROM = 100000, BONUS_FROM = 200000;
+const BONUS_TEXT = "0.5 l ichimlik yoki 1.5 l suv";
+let dtype = "delivery";
+let pay = "cash";
+const PROF = JSON.parse(localStorage.getItem("prof722") || "{}");
+
+function isOpen() {
+  const h = parseInt(new Date().toLocaleString("en-US", { timeZone: "Asia/Tashkent", hour: "2-digit", hourCycle: "h23" }), 10);
+  return h >= 7 || h < 2;
+}
+
 function showCheckout() {
   const lines = Object.entries(cart).map(([id, q]) => {
     const p = BY_ID[id];
     return `<div class="line"><span>${p.name} — ${qtyText(p, q)}</span><span>${fmt(p.price * q)}</span></div>`;
   }).join("");
   document.getElementById("summary").innerHTML = lines;
-  document.getElementById("total").textContent = "Jami: " + fmt(cartTotal());
+  document.getElementById("phone").value = PROF.phone || "";
+  document.getElementById("addr").value = PROF.addr || "";
   document.getElementById("shop").style.display = "none";
   document.getElementById("bar").style.display = "none";
   document.getElementById("checkout").style.display = "block";
+  refreshCheckout();
+}
+
+function refreshCheckout() {
+  const total = cartTotal();
+  const isDel = dtype === "delivery";
+  document.getElementById("t-del").classList.toggle("on", isDel);
+  document.getElementById("t-pick").classList.toggle("on", !isDel);
+  document.getElementById("p-cash").classList.toggle("on", pay === "cash");
+  document.getElementById("p-card").classList.toggle("on", pay === "card");
+  document.getElementById("addrbox").style.display = isDel ? "block" : "none";
+  document.getElementById("saved").style.display = PROF.addr ? "inline-block" : "none";
+
+  let note, fee = 0, ok = true;
+  if (isDel) {
+    if (total < DELIVERY_MIN) {
+      note = `⚠️ Yetkazib berish uchun minimal summa ${fmt(DELIVERY_MIN)}. Yana ${fmt(DELIVERY_MIN - total)} kerak yoki "Olib ketish"ni tanlang.`;
+      ok = false;
+    } else {
+      fee = total >= FREE_FROM ? 0 : DELIVERY_FEE;
+      note = fee === 0 ? "🛵 Yetkazib berish: bepul" : `🛵 Yetkazib berish haqi: ${fmt(fee)}`;
+    }
+  } else {
+    note = "🏃 Do'kondan olib keting, yetkazib berish haqi yo'q";
+  }
+  document.getElementById("feeinfo").textContent = note;
+  document.getElementById("total").textContent = "Jami: " + fmt(total + fee);
+
+  let extra = `🏆 Bu xarid uchun +${Math.floor(total / 10000)} ball`;
+  if (total >= BONUS_FROM) extra += `\n🎁 Sovg'a: ${BONUS_TEXT}`;
+  document.getElementById("bonusinfo").textContent = extra;
+
+  const open = isOpen();
+  document.getElementById("hours").textContent = open
+    ? "🟢 Hozir ochiq (07:00–02:00)"
+    : "🔴 Hozir yopiq. Soat 07:00 da ochiladi";
+  document.getElementById("send").disabled = !open || !ok;
 }
 
 function showShop() {
@@ -208,12 +277,23 @@ function showShop() {
 function submit() {
   const phone = document.getElementById("phone").value.trim();
   const addr = document.getElementById("addr").value.trim();
+  const total = cartTotal();
+  if (!isOpen()) { alert("Hozir do'kon yopiq (07:00–02:00)"); return; }
   if (phone.replace(/\D/g, "").length < 9) { alert("Telefon raqamini to'g'ri kiriting"); return; }
-  if (!addr) { alert("Manzilni yozing"); return; }
+  if (dtype === "delivery") {
+    if (total < DELIVERY_MIN) { alert(`Yetkazib berish uchun minimal summa ${fmt(DELIVERY_MIN)}`); return; }
+    if (!addr) { alert("Manzilni yozing"); return; }
+    PROF.addr = addr;
+  }
+  PROF.phone = phone;
+  localStorage.setItem("prof722", JSON.stringify(PROF));
   const payload = {
-    phone, addr,
+    phone,
+    type: dtype,
+    pay,
+    addr: dtype === "delivery" ? addr : "",
     items: Object.entries(cart).map(([id, q]) => ({ id, q: Math.round(q * 1000) / 1000 })),
-    total: cartTotal()
+    total
   };
   const data = JSON.stringify(payload);
   if (tg) {
@@ -250,6 +330,13 @@ document.getElementById("search").addEventListener("input", e => {
 document.getElementById("bar").addEventListener("click", showCheckout);
 document.getElementById("back").addEventListener("click", showShop);
 document.getElementById("send").addEventListener("click", submit);
+document.getElementById("t-del").addEventListener("click", () => { dtype = "delivery"; refreshCheckout(); });
+document.getElementById("t-pick").addEventListener("click", () => { dtype = "pickup"; refreshCheckout(); });
+document.getElementById("p-cash").addEventListener("click", () => { pay = "cash"; refreshCheckout(); });
+document.getElementById("p-card").addEventListener("click", () => { pay = "card"; refreshCheckout(); });
+document.getElementById("saved").addEventListener("click", () => {
+  document.getElementById("addr").value = PROF.addr || "";
+});
 
 render();
 </script>
