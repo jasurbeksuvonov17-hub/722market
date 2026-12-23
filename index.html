@@ -21,7 +21,7 @@ h1{font-size:18px;margin:0 0 8px}
 input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #ccc;font-size:15px;background:var(--card);color:var(--tx);margin-bottom:10px}
 .cats{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px}
 .cat{white-space:nowrap;padding:7px 12px;border-radius:16px;background:var(--card);border:none;color:var(--tx);font-size:14px}
-.cat.on{background:var(--btn);color:var(--btntx)}
+.cat.on{border:2px solid var(--btn);font-weight:700}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
 .card{background:var(--card);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
 .card img{width:100%;height:110px;object-fit:cover;border-radius:8px}
@@ -148,6 +148,19 @@ if (tg) { tg.ready(); tg.expand(); }
 
 const BY_ID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
 const CATS = [...new Set(PRODUCTS.map(p => p.cat))];
+
+// Har bo'limning rangi (kartochka va bo'lim tugmasi uchun)
+const CAT_BG = {
+  "🍞 Non": "#fff3b0",
+  "🥛 Sut mahsulotlari": "#ffffff",
+  "🍎 Meva va sabzavot": "#d9f2d0",
+  "🌾 Bakaleya": "#f3e3c7",
+  "🌭 Kolbasa": "#ffd6d6",
+  "🥤 Ichimliklar": "#d6e9ff",
+  "🍪 Pecheniya mahsulotlari": "#ffe3c2",
+  "🍫 Shirinliklar": "#ead6f5",
+  "🥩 Go'sht mahsulotlari": "#f7c9c9"
+};
 let cat = "Hammasi";
 let search = "";
 let cart = JSON.parse(localStorage.getItem("cart722") || "{}");
@@ -169,7 +182,7 @@ function change(id, d) {
 function render() {
   document.getElementById("cats").innerHTML =
     ["Hammasi", ...CATS].map(c =>
-      `<button class="cat ${c === cat ? "on" : ""}" data-c="${c}">${c}</button>`).join("");
+      `<button class="cat ${c === cat ? "on" : ""}" style="background:${CAT_BG[c] || 'var(--card)'}" data-c="${c}">${c}</button>`).join("");
 
   const q = norm(search);
   const list = PRODUCTS.filter(p =>
@@ -178,7 +191,7 @@ function render() {
   document.getElementById("grid").innerHTML = list.map(p => {
     const have = cart[p.id] || 0;
     return `
-    <div class="card">
+    <div class="card" style="background:${CAT_BG[p.cat] || 'var(--card)'}">
       ${IMG[p.id]
         ? `<img src="${IMG[p.id]}" alt="${p.name}">`
         : `<div class="emoji">${p.emoji}</div>`}
