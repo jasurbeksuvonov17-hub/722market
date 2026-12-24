@@ -47,12 +47,22 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #ccc;
 .note{font-size:13px;color:var(--hint);white-space:pre-line;margin:6px 0}
 #hours{font-weight:600;color:var(--tx)}
 button:disabled{opacity:.45}
+/* 722 MARKET fon yozuvi */
+body::before{content:"722 MARKET";position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);font-size:64px;font-weight:900;letter-spacing:4px;color:rgba(29,43,31,.06);white-space:nowrap;pointer-events:none;z-index:-1}
+/* Yangi yil */
+.banner{text-align:center;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(90deg,#c62828,#2e7d32);border-radius:10px;padding:6px;margin:0 0 6px}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.fl{position:absolute;top:-24px;color:#fff;text-shadow:0 0 3px rgba(120,160,200,.8);animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes fall{to{transform:translateY(110vh)}}
 </style>
 </head>
 <body>
 
+<div id="snow"></div>
+
 <div id="shop">
   <header>
+    <div class="banner" id="banner" style="display:none">🎄 Yangi yil bilan! 🎉 Barchaga omad tilaymiz</div>
     <h1>🛒 722 MARKET</h1>
     <input id="search" placeholder="🔍 Mahsulot qidirish...">
     <div class="cats" id="cats"></div>
@@ -134,7 +144,7 @@ const PRODUCTS = [
   {id:"43",name:"Mandarin",unit:"1 kg",price:24000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍊"},
   {id:"44",name:"Limon",unit:"1 kg",price:20000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍋"},
   {id:"45",name:"Uzum",unit:"1 kg",price:15000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍇"},
-  {id:"46",name:"Nok",unit:"1 kg",price:0,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍐"},
+  {id:"46",name:"Nok",unit:"1 kg",price:20000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍐"},
   {id:"47",name:"Shaftoli",unit:"1 kg",price:3000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍑"},
   {id:"48",name:"Anor",unit:"1 kg",price:17000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍎"},
   {id:"49",name:"Qulupnay",unit:"1 kg",price:150000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍓"},
@@ -151,7 +161,7 @@ const PRODUCTS = [
   {id:"60",name:"Karam",unit:"1 kg",price:10000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥬"},
   {id:"61",name:"Qalampir",unit:"1 kg",price:5000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🫑"},
   {id:"62",name:"Baqlajon",unit:"1 kg",price:6000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍆"},
-  {id:"63",name:"Kabachok",unit:"1 kg",price:0,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥒"},
+  {id:"63",name:"Kabachok",unit:"1 kg",price:15000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥒"},
   {id:"64",name:"Lavlagi",unit:"1 kg",price:5000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥕"},
   {id:"65",name:"Ko'kat (kashnich, shivit)",unit:"1 bog'",price:2000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🌿"},
   {id:"66",name:"Servelat",unit:"1 kg",price:45000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
@@ -161,7 +171,7 @@ const PRODUCTS = [
   {id:"71",name:"Qaymoq 200 g",unit:"200 g",price:10000,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🥛"},
   {id:"72",name:"Qaymoq 400 g",unit:"400 g",price:15000,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🥛"},
   {id:"73",name:"Sariyog' 200 g",unit:"200 g",price:20000,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🧈"},
-  {id:"74",name:"Sariyog' 500 g",unit:"500 g",price:0,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🧈"},
+  {id:"74",name:"Sariyog' 500 g",unit:"500 g",price:50000,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🧈"},
   {id:"75",name:"O'simlik yog'i 1 l",unit:"1 l",price:18000,old:0,cat:"🫙 Yog'lar",emoji:"🫙"},
   {id:"76",name:"O'simlik yog'i 5 l",unit:"5 l",price:75000,old:0,cat:"🫙 Yog'lar",emoji:"🫙"},
   {id:"77",name:"Margarin 200 g",unit:"200 g",price:25000,old:0,cat:"🫙 Yog'lar",emoji:"🧈"},
@@ -197,6 +207,23 @@ const IMG = {
 const WEIGHED = new Set(["4","9","10","11","12","13","14","15","35","37","38","39","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","66","67","68","69"]);
 
 const tg = window.Telegram && window.Telegram.WebApp;
+// Yangi yil rejimi: false qilib qo'ysangiz banner va qor chiqmaydi
+const NEWYEAR = true;
+if (NEWYEAR) {
+  document.getElementById('banner').style.display = 'block';
+  const box = document.getElementById('snow');
+  for (let i = 0; i < 40; i++) {
+    const f = document.createElement('span');
+    f.className = 'fl';
+    f.textContent = '❄';
+    f.style.left = (Math.random() * 100) + 'vw';
+    f.style.fontSize = (10 + Math.random() * 14) + 'px';
+    f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+    f.style.animationDuration = (6 + Math.random() * 8) + 's';
+    f.style.animationDelay = (-Math.random() * 10) + 's';
+    box.appendChild(f);
+  }
+}
 if (tg) { tg.ready(); tg.expand(); }
 
 const BY_ID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
