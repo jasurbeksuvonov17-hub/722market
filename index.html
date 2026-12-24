@@ -316,12 +316,37 @@ function isOpen() {
   return h >= 7 || h < 2;
 }
 
-function showCheckout() {
-  const lines = Object.entries(cart).map(([id, q]) => {
-    const p = BY_ID[id];
-    return `<div class="line"><span>${p.name} — ${qtyText(p, q)}</span><span>${fmt(p.price * q)}</span></div>`;
+function renderSummary() {
+  const ids = Object.keys(cart);
+  if (!ids.length) { showShop(); return; }
+  document.getElementById("summary").innerHTML = ids.map(id => {
+    const p = BY_ID[id], q = cart[id];
+    return `<div class="line" style="align-items:center">
+      <span style="flex:1">${p.name} — ${qtyText(p, q)}</span>
+      <span style="white-space:nowrap">
+        <button data-sid="${id}" data-sd="-1" style="border:none;background:var(--card);border-radius:8px;padding:4px 10px">−</button>
+        <button data-sid="${id}" data-sd="1" style="border:none;background:var(--card);border-radius:8px;padding:4px 10px">+</button>
+        <button data-sid="${id}" data-sd="0" style="border:none;background:var(--card);border-radius:8px;padding:4px 10px">🗑</button>
+      </span>
+      <span style="min-width:90px;text-align:right">${fmt(p.price * q)}</span></div>`;
   }).join("");
-  document.getElementById("summary").innerHTML = lines;
+}
+
+function editLine(id, dir) {
+  if (dir === 0) {
+    delete cart[id];
+  } else {
+    const step = WEIGHED.has(id) ? 0.5 : 1;
+    cart[id] = (cart[id] || 0) + dir * step;
+    if (cart[id] <= 0.001) delete cart[id];
+  }
+  save();
+  renderSummary();
+  if (Object.keys(cart).length) refreshCheckout();
+}
+
+function showCheckout() {
+  renderSummary();
   document.getElementById("phone").value = PROF.phone || "";
   document.getElementById("addr").value = PROF.addr || "";
   document.getElementById("shop").style.display = "none";
@@ -394,16 +419,26 @@ function submit() {
     total
   };
   const data = JSON.stringify(payload);
-  if (tg) {
+  if (!tg) { alert(data); return; }
+  const saved = { ...cart };
+  cart = {};
+  save();
+  try {
     tg.sendData(data);
-  } else {
-    alert(data);
+  } catch (e) {
+    cart = saved;
+    save();
+    alert("Xatolik yuz berdi, qayta urinib ko'ring.");
   }
 }
 
 document.getElementById("cats").addEventListener("click", e => {
   const b = e.target.closest("[data-c]");
   if (b) { cat = b.dataset.c; render(); }
+});
+document.getElementById("summary").addEventListener("click", e => {
+  const b = e.target.closest("[data-sid]");
+  if (b) editLine(b.dataset.sid, parseInt(b.dataset.sd, 10));
 });
 document.getElementById("grid").addEventListener("click", e => {
   const b = e.target.closest("[data-id]");
