@@ -91,6 +91,8 @@ body::before{content:"722 MARKET";position:fixed;top:50%;left:50%;transform:tran
     <button id="p-cash" class="segb on">💵 Naqd</button>
     <button id="p-card" class="segb">💳 Karta</button>
   </div>
+  <div class="note">📝 Izoh (ixtiyoriy)</div>
+  <textarea id="note" rows="2" placeholder="Masalan: kam tuzli, qo'ng'iroq qiling"></textarea>
   <button class="primary" id="send">Buyurtma berish</button>
   <button class="link" id="back">← Orqaga</button>
 </div>
@@ -416,7 +418,8 @@ function submit() {
     pay,
     addr: dtype === "delivery" ? addr : "",
     items: Object.entries(cart).map(([id, q]) => ({ id, q: Math.round(q * 1000) / 1000 })),
-    total
+    total,
+    note: (document.getElementById("note").value || "").trim().slice(0, 300)
   };
   const data = JSON.stringify(payload);
   if (!tg) { alert(data); return; }
