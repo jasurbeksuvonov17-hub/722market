@@ -260,6 +260,64 @@ const BY_ID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
 const ACTIVE = PRODUCTS.filter(p => p.price > 0);
 const CATS = [...new Set(ACTIVE.map(p => p.cat))];
 
+// Tayyor to'plamlar (test: skidka 10%). Narxlar keyin qo'shiladi.
+const BUNDLES = [
+  { id: "b1", name: "🍳 Nonushta to'plami", desc: "Non, sariyog', sut, qatiq", off: 10,
+    items: { "1": 1, "73": 1, "4": 1, "36": 1 } },
+  { id: "b2", name: "🍬 Shirinlik to'plami", desc: "Pecheniye, shokolad, ichimlik", off: 10,
+    items: { "27": 1, "32": 1, "17": 1 } },
+  { id: "b3", name: "🏠 Oila savati", desc: "Kolbasa, non, sut, guruch, yog'", off: 10,
+    items: { "13": 1, "1": 2, "4": 2, "12": 1, "75": 1 } }
+];
+const BTAB = "🎁 To'plamlar";
+let bund = JSON.parse(localStorage.getItem("bund722") || "{}");
+const saveBund = () => localStorage.setItem("bund722", JSON.stringify(bund));
+const bundleGoods = b => Object.entries(b.items).reduce((s, [id, q]) => s + BY_ID[id].price * q, 0);
+const bundlePrice = b => Math.floor(bundleGoods(b) * (1 - b.off / 100) / 100) * 100;
+// Savatda to'liq turgan to'plamlar soni (mahsulot olib tashlansa, chegirma ham kamayadi)
+function bundleCount(b) {
+  let n = bund[b.id] || 0;
+  for (const [id, q] of Object.entries(b.items)) n = Math.min(n, Math.floor(((cart[id] || 0) + 1e-6) / q));
+  return Math.max(0, n);
+}
+const bundleDisc = () => BUNDLES.reduce((s, b) => s + bundleCount(b) * (bundleGoods(b) - bundlePrice(b)), 0);
+function addBundle(bid, d) {
+  const b = BUNDLES.find(x => x.id === bid);
+  if (d > 0) {
+    for (const [id, q] of Object.entries(b.items)) cart[id] = (cart[id] || 0) + q;
+    bund[bid] = (bund[bid] || 0) + 1;
+  } else {
+    if (!bundleCount(b)) return;
+    for (const [id, q] of Object.entries(b.items)) {
+      cart[id] = (cart[id] || 0) - q;
+      if (cart[id] <= 0.001) delete cart[id];
+    }
+    bund[bid] = Math.max(0, (bund[bid] || 0) - 1);
+    if (!bund[bid]) delete bund[bid];
+  }
+  save(); saveBund(); render();
+}
+function bundleCards() {
+  return BUNDLES.map(b => {
+    const n = bundleCount(b);
+    const items = Object.entries(b.items).map(([id, q]) => `${BY_ID[id].name} ${qtyText(BY_ID[id], q)}`).join(", ");
+    return `
+    <div class="card" style="background:#fff3b0">
+      <div class="emoji">🎁</div>
+      <div class="name">${b.name}</div>
+      <div class="unit">${b.desc}</div>
+      <div class="unit">${items}</div>
+      <div><span class="old">${fmt(bundleGoods(b))}</span><span class="badge">−${b.off}%</span></div>
+      <div class="price">${fmt(bundlePrice(b))}</div>
+      <div class="qty">
+        <button data-bid="${b.id}" data-bd="-1">−</button>
+        <span>${n} ta</span>
+        <button data-bid="${b.id}" data-bd="1">+</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
 // Har bo'limning rangi (kartochka va bo'lim tugmasi uchun)
 const CAT_BG = {
   "🍞 Non": "#fff3b0",
@@ -285,7 +343,8 @@ const norm = s => s.toLowerCase().replace(/[-\s]/g, "");
 const save = () => localStorage.setItem("cart722", JSON.stringify(cart));
 const baseUnit = p => p.unit.endsWith(" l") ? "l" : "kg";
 const qtyText = (p, q) => WEIGHED.has(p.id) ? `${q.toFixed(2)} ${baseUnit(p)}` : `${Math.round(q)} ta`;
-const cartTotal = () => Object.entries(cart).reduce((s, [id, q]) => s + BY_ID[id].price * q, 0);
+const cartGoods = () => Object.entries(cart).reduce((s, [id, q]) => s + BY_ID[id].price * q, 0);
+const cartTotal = () => Math.max(0, cartGoods() - bundleDisc());
 
 function change(id, d) {
   cart[id] = (cart[id] || 0) + d;
@@ -296,14 +355,14 @@ function change(id, d) {
 
 function render() {
   document.getElementById("cats").innerHTML =
-    ["Hammasi", ...CATS].map(c =>
+    ["Hammasi", ...CATS, BTAB].map(c =>
       `<button class="cat ${c === cat ? "on" : ""}" style="background:${CAT_BG[c] || 'var(--card)'}" data-c="${c}">${c}</button>`).join("");
 
   const q = norm(search);
   const list = ACTIVE.filter(p =>
     (cat === "Hammasi" || p.cat === cat) && (!q || norm(p.name).includes(q)));
 
-  document.getElementById("grid").innerHTML = list.map(p => {
+  document.getElementById("grid").innerHTML = cat === BTAB ? bundleCards() : list.map(p => {
     const have = cart[p.id] || 0;
     return `
     <div class="card" style="background:${CAT_BG[p.cat] || 'var(--card)'}">
@@ -323,7 +382,7 @@ function render() {
     </div>`;
   }).join("");
 
-  document.getElementById("empty").style.display = list.length ? "none" : "block";
+  document.getElementById("empty").style.display = (cat === BTAB || list.length) ? "none" : "block";
 
   const bar = document.getElementById("bar");
   const n = Object.keys(cart).length;
@@ -349,7 +408,19 @@ function isOpen() {
 function renderSummary() {
   const ids = Object.keys(cart);
   if (!ids.length) { showShop(); return; }
-  document.getElementById("summary").innerHTML = ids.map(id => {
+  const bLines = BUNDLES.filter(b => bundleCount(b) > 0).map(b => {
+    const n = bundleCount(b);
+    return `<div class="line" style="align-items:center">
+      <span style="flex:1">🎁 ${b.name} — ${n} ta</span>
+      <span style="white-space:nowrap">
+        <button data-bid="${b.id}" data-bd="-1" style="border:none;background:var(--card);border-radius:8px;padding:4px 10px">−</button>
+        <button data-bid="${b.id}" data-bd="1" style="border:none;background:var(--card);border-radius:8px;padding:4px 10px">+</button>
+      </span>
+      <span style="min-width:90px;text-align:right">${fmt(bundlePrice(b) * n)}</span></div>`;
+  }).join("");
+  const disc = bundleDisc();
+  const dLine = disc ? `<div class="line"><span style="flex:1">🎁 To'plam chegirmasi</span><span style="min-width:90px;text-align:right">−${fmt(disc)}</span></div>` : "";
+  document.getElementById("summary").innerHTML = bLines + ids.map(id => {
     const p = BY_ID[id], q = cart[id];
     return `<div class="line" style="align-items:center">
       <span style="flex:1">${p.name} — ${qtyText(p, q)}</span>
@@ -359,7 +430,7 @@ function renderSummary() {
         <button data-sid="${id}" data-sd="0" style="border:none;background:var(--card);border-radius:8px;padding:4px 10px">🗑</button>
       </span>
       <span style="min-width:90px;text-align:right">${fmt(p.price * q)}</span></div>`;
-  }).join("");
+  }).join("") + dLine;
 }
 
 function editLine(id, dir) {
@@ -447,18 +518,19 @@ function submit() {
     addr: dtype === "delivery" ? addr : "",
     items: Object.entries(cart).map(([id, q]) => ({ id, q: Math.round(q * 1000) / 1000 })),
     total,
+    disc: Math.round(bundleDisc()),
     note: (document.getElementById("note").value || "").trim().slice(0, 300)
   };
   const data = JSON.stringify(payload);
   if (!tg) { alert(data); return; }
-  const saved = { ...cart };
-  cart = {};
-  save();
+  const saved = { ...cart }, savedBund = { ...bund };
+  cart = {}; bund = {};
+  save(); saveBund();
   try {
     tg.sendData(data);
   } catch (e) {
-    cart = saved;
-    save();
+    cart = saved; bund = savedBund;
+    save(); saveBund();
     alert("Xatolik yuz berdi, qayta urinib ko'ring.");
   }
 }
@@ -468,10 +540,14 @@ document.getElementById("cats").addEventListener("click", e => {
   if (b) { cat = b.dataset.c; render(); }
 });
 document.getElementById("summary").addEventListener("click", e => {
+  const bb = e.target.closest("[data-bid]");
+  if (bb) { addBundle(bb.dataset.bid, parseInt(bb.dataset.bd, 10)); renderSummary(); refreshCheckout(); return; }
   const b = e.target.closest("[data-sid]");
   if (b) editLine(b.dataset.sid, parseInt(b.dataset.sd, 10));
 });
 document.getElementById("grid").addEventListener("click", e => {
+  const bb = e.target.closest("[data-bid]");
+  if (bb) { addBundle(bb.dataset.bid, parseInt(bb.dataset.bd, 10)); return; }
   const b = e.target.closest("[data-id]");
   if (b) change(b.dataset.id, parseInt(b.dataset.d, 10));
 });
