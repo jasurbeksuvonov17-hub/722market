@@ -47,6 +47,15 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #ccc;
 .note{font-size:13px;color:var(--hint);white-space:pre-line;margin:6px 0}
 #hours{font-weight:600;color:var(--tx)}
 button:disabled{opacity:.45}
+/* Tungi rejim */
+body.dark{--bg:#111a13;--tx:#e8f2ea;--hint:#9fb0a3;--card:#1e2a21}
+body.dark .card,body.dark .cat{color:#1d2b1f}
+body.dark .card .unit{color:#4a5a4e}
+body.dark .card .old{color:#5a6a5e}
+body.dark .line{border-bottom-color:#2a3a2e}
+body.dark .seg .segb{color:var(--tx)}
+body.dark .seg .segb.on{color:var(--btntx)}
+#themeBtn{float:right;font-size:20px;padding:0 4px;line-height:1}
 /* 722 MARKET fon yozuvi */
 body::before{content:"722 MARKET";position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);font-size:64px;font-weight:900;letter-spacing:4px;color:rgba(29,43,31,.06);white-space:nowrap;pointer-events:none;z-index:-1}
 /* Yangi yil */
@@ -63,6 +72,7 @@ body::before{content:"722 MARKET";position:fixed;top:50%;left:50%;transform:tran
 <div id="shop">
   <header>
     <div class="banner" id="banner" style="display:none">🎄 Yangi yil bilan! 🎉 Barchaga omad tilaymiz</div>
+    <button id="themeBtn" class="link" title="Mavzu">🌙</button>
     <h1>🛒 722 MARKET</h1>
     <input id="search" placeholder="🔍 Mahsulot qidirish...">
     <div class="cats" id="cats"></div>
@@ -226,6 +236,24 @@ if (NEWYEAR) {
     box.appendChild(f);
   }
 }
+// Toshkent vaqti: 19:00 dan 07:00 gacha tungi rejim
+function isNight() {
+  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Tashkent" }).format(new Date()));
+  return h >= 19 || h < 7;
+}
+function applyTheme() {
+  const saved = localStorage.getItem("theme722");
+  const dark = saved ? saved === "dark" : isNight();
+  document.body.classList.toggle("dark", dark);
+  document.getElementById("themeBtn").textContent = dark ? "☀️" : "🌙";
+}
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const dark = !document.body.classList.contains("dark");
+  localStorage.setItem("theme722", dark ? "dark" : "light");
+  applyTheme();
+});
+applyTheme();
+setInterval(applyTheme, 10 * 60 * 1000);
 if (tg) { tg.ready(); tg.expand(); }
 
 const BY_ID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
