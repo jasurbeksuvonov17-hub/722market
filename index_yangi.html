@@ -106,6 +106,8 @@ h1{font-family:Georgia,'Times New Roman',serif !important;color:#ffffff !importa
 .dots i:nth-child(3){background:#E02B2B;animation-delay:.4s}
 @keyframes blink{50%{opacity:.2}}
 #skip{position:absolute;bottom:40px;background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:999px;padding:10px 20px;font-size:14px}
+.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.ctile{border:1px solid rgba(224,43,43,.35);border-radius:18px;padding:22px 10px;font-size:15px;font-weight:600;color:#ffffff;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
@@ -134,6 +136,7 @@ h1{font-family:Georgia,'Times New Roman',serif !important;color:#ffffff !importa
     <input id="search" placeholder="🔍 Mahsulot qidirish...">
     <div class="cats" id="cats"></div>
   </header>
+  <div id="catalog" style="display:none"></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" style="display:none">Hech narsa topilmadi</div>
 </div>
@@ -395,6 +398,7 @@ const CAT_BG = {
   "🎂 Tortlar": "#ffe0ef"
 };
 let cat = "Hammasi";
+let catalogOpen = false;
 let search = "";
 let cart = JSON.parse(localStorage.getItem("cart722") || "{}");
 
@@ -414,6 +418,14 @@ function change(id, d) {
 }
 
 function render() {
+  const catBox = document.getElementById("catalog");
+  catBox.style.display = catalogOpen ? "block" : "none";
+  catBox.innerHTML = catalogOpen
+    ? `<h3 class="htitle">📚 Katalog</h3><div class="catgrid">${CATS.map(c =>
+        `<button class="ctile" style="background:${CAT_BG[c] || "var(--card)"}" data-c="${c}">${c}</button>`).join("")}</div>`
+    : "";
+  document.getElementById("grid").style.display = catalogOpen ? "none" : "";
+  document.getElementById("cats").style.display = catalogOpen ? "none" : "";
   document.getElementById("cats").innerHTML =
     ["Hammasi", ...CATS, BTAB].map(c =>
       `<button class="cat ${c === cat ? "on" : ""}" style="background:${CAT_BG[c] || 'var(--card)'}" data-c="${c}">${c}</button>`).join("");
@@ -599,7 +611,11 @@ function submit() {
 
 document.getElementById("cats").addEventListener("click", e => {
   const b = e.target.closest("[data-c]");
-  if (b) { cat = b.dataset.c; render(); }
+  if (b) { cat = b.dataset.c; catalogOpen = false; render(); }
+});
+document.getElementById("catalog").addEventListener("click", e => {
+  const b = e.target.closest("[data-c]");
+  if (b) { cat = b.dataset.c; catalogOpen = false; render(); window.scrollTo({ top: 0 }); }
 });
 document.getElementById("summary").addEventListener("click", e => {
   const bb = e.target.closest("[data-bid]");
@@ -634,9 +650,9 @@ document.getElementById("nav").addEventListener("click", e => {
   const b = e.target.closest("[data-nav]");
   if (!b) return;
   const k = b.dataset.nav;
-  if (k === "home") { cat = "Hammasi"; search = ""; document.getElementById("search").value = ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-  if (k === "cats") { document.getElementById("cats").scrollIntoView({ behavior: "smooth", block: "center" }); }
-  if (k === "bund") { cat = BTAB; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  if (k === "home") { cat = "Hammasi"; catalogOpen = false; search = ""; document.getElementById("search").value = ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  if (k === "cats") { catalogOpen = !catalogOpen; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  if (k === "bund") { cat = BTAB; catalogOpen = false; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
   if (k === "cart") { if (Object.keys(cart).length) showCheckout(); else alert("Savat bo'sh"); }
   document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
 });
