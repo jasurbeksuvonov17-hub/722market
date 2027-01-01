@@ -106,8 +106,8 @@ h1{font-family:Georgia,'Times New Roman',serif !important;color:#ffffff !importa
 .dots i:nth-child(3){background:#E02B2B;animation-delay:.4s}
 @keyframes blink{50%{opacity:.2}}
 #skip{position:absolute;bottom:40px;background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:999px;padding:10px 20px;font-size:14px}
-.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-.ctile{border:1px solid rgba(224,43,43,.35);border-radius:18px;padding:22px 10px;font-size:15px;font-weight:600;color:#ffffff;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;padding:0 2px;box-sizing:border-box}
+.ctile{background:rgba(255,255,255,.08);border:1px solid rgba(224,43,43,.45);border-radius:18px;padding:22px 10px;font-size:15px;font-weight:600;color:#ffffff;box-shadow:0 6px 18px rgba(0,0,0,.3);min-width:0}
 </style>
 </head>
 <body>
@@ -422,7 +422,7 @@ function render() {
   catBox.style.display = catalogOpen ? "block" : "none";
   catBox.innerHTML = catalogOpen
     ? `<h3 class="htitle">📚 Katalog</h3><div class="catgrid">${CATS.map(c =>
-        `<button class="ctile" style="background:${CAT_BG[c] || "var(--card)"}" data-c="${c}">${c}</button>`).join("")}</div>`
+        `<button class="ctile" data-c="${c}">${c}</button>`).join("")}</div>`
     : "";
   document.getElementById("grid").style.display = catalogOpen ? "none" : "";
   document.getElementById("cats").style.display = catalogOpen ? "none" : "";
