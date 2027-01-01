@@ -333,8 +333,9 @@ const BUNDLES = [
     items: { "13": 1, "1": 2, "4": 2, "12": 1, "75": 1 } }
 ];
 const BTAB = "🎁 To'plamlar";
-let bund = JSON.parse(localStorage.getItem("bund722") || "{}");
-const saveBund = () => localStorage.setItem("bund722", JSON.stringify(bund));
+let bund = {};
+try { bund = JSON.parse(localStorage.getItem("bund723") || "{}") || {}; } catch (e) { bund = {}; }
+const saveBund = () => localStorage.setItem("bund723", JSON.stringify(bund));
 const bundleGoods = b => Object.entries(b.items).reduce((s, [id, q]) => s + BY_ID[id].price * q, 0);
 const bundlePrice = b => Math.floor(bundleGoods(b) * (1 - b.off / 100) / 100) * 100;
 // Savatda to'liq turgan to'plamlar soni (mahsulot olib tashlansa, chegirma ham kamayadi)
@@ -408,7 +409,7 @@ const save = () => localStorage.setItem("cart722", JSON.stringify(cart));
 const baseUnit = p => p.unit.endsWith(" l") ? "l" : "kg";
 const qtyText = (p, q) => WEIGHED.has(p.id) ? `${q.toFixed(2)} ${baseUnit(p)}` : `${Math.round(q)} ta`;
 const cartGoods = () => Object.entries(cart).reduce((s, [id, q]) => s + BY_ID[id].price * q, 0);
-const cartTotal = () => Math.max(0, cartGoods() - bundleDisc());
+const cartTotal = () => Math.max(0, cartGoods() - Math.min(bundleDisc(), cartGoods()));
 
 function change(id, d) {
   cart[id] = (cart[id] || 0) + d;
