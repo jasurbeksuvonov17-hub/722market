@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>722 MARKET</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#eef7f0;
+  --tx:#1d2b1f;
+  --hint:#6b7a6e;
+  --btn:var(--tg-theme-button-color,#2a7de1);
+  --btntx:var(--tg-theme-button-text-color,#fff);
+  --card:#ffffff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:70px}
+header{position:sticky;top:0;background:var(--bg);padding:10px 10px 4px;z-index:5}
+h1{font-size:18px;margin:0 0 8px}
+input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #ccc;font-size:15px;background:var(--card);color:var(--tx);margin-bottom:10px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px}
+.cat{white-space:nowrap;padding:7px 12px;border-radius:16px;background:var(--card);border:none;color:var(--tx);font-size:14px}
+.cat.on{border:2px solid var(--btn);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.card{background:var(--card);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.card img{width:100%;height:110px;object-fit:cover;border-radius:8px}
+.card input.amt{margin:4px 0 0;padding:8px;font-size:13px}
+.emoji{font-size:30px;text-align:center;height:110px;display:flex;align-items:center;justify-content:center}
+.name{font-weight:600;font-size:14px}
+.unit{font-size:12px;color:var(--hint)}
+.price{font-weight:700;font-size:14px}
+.old{text-decoration:line-through;color:var(--hint);font-size:12px;margin-right:4px}
+.badge{color:#d62828;font-size:11px;font-weight:600}
+.qty{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.qty button{width:34px;height:34px;border-radius:50%;border:none;background:var(--btn);color:var(--btntx);font-size:18px}
+.qty span{font-weight:600;font-size:13px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:var(--btn);color:var(--btntx);padding:15px;text-align:center;font-weight:600;border:none;font-size:16px;display:none}
+.empty{text-align:center;color:var(--hint);padding:30px}
+.pad{padding:12px}
+.primary{width:100%;padding:14px;border:none;border-radius:12px;background:var(--btn);color:var(--btntx);font-size:16px;font-weight:600}
+.link{background:none;border:none;color:var(--btn);font-size:15px;padding:8px 0}
+.line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--card);font-size:14px}
+.seg{display:flex;gap:6px;margin:10px 0}
+.segb{flex:1;padding:10px;border-radius:10px;border:1px solid var(--card);background:var(--card);color:var(--tx);font-size:14px}
+.segb.on{background:var(--btn);color:var(--btntx);border-color:var(--btn)}
+.note{font-size:13px;color:var(--hint);white-space:pre-line;margin:6px 0}
+#hours{font-weight:600;color:var(--tx)}
+button:disabled{opacity:.45}
+/* Tungi rejim */
+body.dark{--bg:#111a13;--tx:#e8f2ea;--hint:#9fb0a3;--card:#1e2a21}
+body.dark .card,body.dark .cat{color:#1d2b1f}
+body.dark .card .unit{color:#4a5a4e}
+body.dark .card .old{color:#5a6a5e}
+body.dark .line{border-bottom-color:#2a3a2e}
+body.dark .seg .segb{color:var(--tx)}
+body.dark .seg .segb.on{color:var(--btntx)}
+#themeBtn{float:right;font-size:20px;padding:0 4px;line-height:1}
+/* 722 MARKET fon yozuvi */
+body::before{content:"722 MARKET";position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);font-size:64px;font-weight:900;letter-spacing:4px;color:rgba(29,43,31,.06);white-space:nowrap;pointer-events:none;z-index:-1}
+/* Yangi yil */
+.banner{text-align:center;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(90deg,#c62828,#2e7d32);border-radius:10px;padding:6px;margin:0 0 6px}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.fl{position:absolute;top:-24px;color:#fff;text-shadow:0 0 3px rgba(120,160,200,.8);animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes fall{to{transform:translateY(110vh)}}
+
+/* ===== Yangi ko'rinish: tungi, iliq rang, pastki menyu ===== */
+#garland{position:fixed;top:0;left:0;right:0;height:16px;pointer-events:none;z-index:30;
+  background:radial-gradient(circle,#ffcc33 3px,transparent 4px) 0 0/30px 16px repeat-x}
+#themeBtn{display:none !important}
+body{background:radial-gradient(circle at top,#5a2418 0%,#2a0f0b 55%,#1a0806 100%) !important;color:#f6e6d2 !important;padding-bottom:150px !important}
+body::before{opacity:.05 !important}
+h1{font-family:Georgia,'Times New Roman',serif !important;color:#f5d49a !important;letter-spacing:.5px;text-align:center;font-weight:400 !important}
+#search{background:rgba(255,255,255,.08) !important;border:1px solid rgba(231,180,106,.2) !important;color:#fff !important;border-radius:999px !important;padding:12px 16px !important}
+.cat{background:rgba(255,255,255,.08) !important;color:#f6e6d2 !important;border:none !important;border-radius:999px !important}
+.cat.on{background:#e7b46a !important;color:#2a0f0b !important}
+.card{background:rgba(255,255,255,.06) !important;color:#f6e6d2 !important;border:1px solid rgba(231,180,106,.18) !important;border-radius:22px !important;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.card .emoji{background:rgba(255,255,255,.08);border-radius:18px;height:120px;display:flex;align-items:center;justify-content:center;font-size:56px}
+.card .name{font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#fff}
+.card .unit{color:#c9a98a}
+.card .old{color:#c9a98a}
+.card .price{color:#f5d49a;font-weight:700}
+.card .badge{background:#e7b46a !important;color:#2a0f0b !important}
+.card .qty button{background:#e7b46a !important;color:#2a0f0b !important;border-radius:999px !important}
+.card .qty span{color:#fff}
+.primary{background:#e7b46a !important;color:#2a0f0b !important;border-radius:999px !important}
+.bar{background:#e7b46a !important;color:#2a0f0b !important;border-radius:999px !important;bottom:88px !important;left:12px !important;right:12px !important;width:auto !important}
+#nav{position:fixed;left:12px;right:12px;bottom:12px;height:64px;border-radius:26px;background:rgba(30,12,10,.94);border:1px solid rgba(231,180,106,.22);display:flex;justify-content:space-around;align-items:center;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#nav button{background:none;border:none;color:#c9a98a;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1}
+#nav button.on{color:#f5d49a}
+#nav .ic{font-size:20px}
+</style>
+</head>
+<body>
+<div id="garland"></div>
+
+<div id="snow"></div>
+
+<div id="shop">
+  <header>
+    <div class="banner" id="banner" style="display:none">🎄 Yangi yil bilan! 🎉 Barchaga omad tilaymiz</div>
+    <button id="themeBtn" class="link" title="Mavzu">🌙</button>
+    <h1>🛒 722 MARKET</h1>
+    <input id="search" placeholder="🔍 Mahsulot qidirish...">
+    <div class="cats" id="cats"></div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">Hech narsa topilmadi</div>
+</div>
+
+<div id="checkout" style="display:none" class="pad">
+  <h1>✅ Buyurtma</h1>
+  <div class="note" id="hours"></div>
+  <div id="summary"></div>
+  <div class="seg">
+    <button id="t-del" class="segb on">🚚 Yetkazib berish</button>
+    <button id="t-pick" class="segb">🏃 Olib ketish</button>
+  </div>
+  <p class="note" id="feeinfo"></p>
+  <p><b id="total"></b></p>
+  <p class="note" id="bonusinfo"></p>
+  <input id="phone" placeholder="Telefon: +998901234567" inputmode="tel">
+  <div id="addrbox">
+    <button class="link" id="saved" style="display:none">📌 Oldingi manzil</button>
+    <textarea id="addr" rows="3" placeholder="Yetkazib berish manzili"></textarea>
+  </div>
+  <div class="seg">
+    <button id="p-cash" class="segb on">💵 Naqd</button>
+    <button id="p-card" class="segb">💳 Karta</button>
+  </div>
+  <div class="note">📝 Izoh (ixtiyoriy)</div>
+  <textarea id="note" rows="2" placeholder="Masalan: kam tuzli, qo'ng'iroq qiling"></textarea>
+  <button class="primary" id="send">Buyurtma berish</button>
+  <button class="link" id="back">← Orqaga</button>
+</div>
+
+<button class="bar" id="bar"></button>
+
+<script>
+const PRODUCTS = [
+  {id:"1",name:"Non (tandir)",unit:"1 dona",price:5000,old:0,cat:"🍞 Non",emoji:"🍞"},
+  {id:"2",name:"Patir (durdak)",unit:"1 dona",price:10000,old:0,cat:"🍞 Non",emoji:"🍞"},
+  {id:"3",name:"Buxanka non",unit:"1 dona",price:3000,old:0,cat:"🍞 Non",emoji:"🍞"},
+  {id:"4",name:"Sut",unit:"1 l",price:12000,old:0,cat:"🥛 Sut mahsulotlari",emoji:"🥛"},
+  {id:"5",name:"Tuxum",unit:"10 dona",price:15000,old:0,cat:"🥛 Sut mahsulotlari",emoji:"🥚"},
+  {id:"6",name:"Moloko",unit:"400 g",price:10000,old:0,cat:"🥛 Sut mahsulotlari",emoji:"🥛"},
+  {id:"7",name:"Moloko",unit:"600 g",price:15000,old:0,cat:"🥛 Sut mahsulotlari",emoji:"🥛"},
+  {id:"8",name:"Moloko",unit:"1 kg",price:25000,old:0,cat:"🥛 Sut mahsulotlari",emoji:"🥛"},
+  {id:"9",name:"Olma",unit:"1 kg",price:14000,old:17000,cat:"🍎 Meva va sabzavot",emoji:"🍎"},
+  {id:"10",name:"Guruch Nukus",unit:"1 kg",price:8000,old:0,cat:"🌾 Bakaleya",emoji:"🌾"},
+  {id:"11",name:"Guruch Alanga",unit:"1 kg",price:11000,old:0,cat:"🌾 Bakaleya",emoji:"🌾"},
+  {id:"12",name:"Guruch Lazer",unit:"1 kg",price:15000,old:0,cat:"🌾 Bakaleya",emoji:"🌾"},
+  {id:"13",name:"Doktorskiy",unit:"1 kg",price:40000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"14",name:"Salyami",unit:"1 kg",price:35000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"15",name:"Sosiska",unit:"1 kg",price:40000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"16",name:"Coca-Cola",unit:"0.5 l",price:7000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"17",name:"Coca-Cola",unit:"1 l",price:10000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"18",name:"Coca-Cola",unit:"1.5 l",price:14000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"19",name:"Fanta",unit:"0.5 l",price:7000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"20",name:"Fanta",unit:"1 l",price:10000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"21",name:"Fanta",unit:"1.5 l",price:14000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"22",name:"Pepsi",unit:"0.5 l",price:7000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"23",name:"Pepsi",unit:"1 l",price:10000,old:0,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"24",name:"Pepsi",unit:"1.5 l",price:12000,old:14000,cat:"🥤 Ichimliklar",emoji:"🥤"},
+  {id:"25",name:"Humson",unit:"1 l",price:5000,old:0,cat:"🥤 Ichimliklar",emoji:"🧃"},
+  {id:"26",name:"Vafli",unit:"1 dona",price:28000,old:0,cat:"🍪 Pecheniya mahsulotlari",emoji:"🍪"},
+  {id:"27",name:"Quruq pechenye",unit:"1 dona",price:22000,old:0,cat:"🍪 Pecheniya mahsulotlari",emoji:"🍪"},
+  {id:"28",name:"Bruni",unit:"1 dona",price:45000,old:0,cat:"🍪 Pecheniya mahsulotlari",emoji:"🍪"},
+  {id:"29",name:"Miller",unit:"1 dona",price:55000,old:0,cat:"🍪 Pecheniya mahsulotlari",emoji:"🍪"},
+  {id:"30",name:"Step",unit:"1 dona",price:60000,old:0,cat:"🍫 Shirinliklar",emoji:"🍫"},
+  {id:"31",name:"Snickers",unit:"1 dona",price:80000,old:0,cat:"🍫 Shirinliklar",emoji:"🍫"},
+  {id:"32",name:"Vecher",unit:"1 dona",price:25000,old:0,cat:"🍫 Shirinliklar",emoji:"🍫"},
+  {id:"33",name:"Notoboom",unit:"1 dona",price:30000,old:0,cat:"🍫 Shirinliklar",emoji:"🍫"},
+  {id:"34",name:"Bounty",unit:"1 dona",price:9000,old:12000,cat:"🍫 Shirinliklar",emoji:"🍫"},
+  {id:"35",name:"O'rak go'shti",unit:"1 kg",price:31000,old:37000,cat:"🥩 Go'sht mahsulotlari",emoji:"🥩"},
+  {id:"36",name:"Qatiq",unit:"1 dona",price:4000,old:5000,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🥛"},
+  {id:"37",name:"Shakar",unit:"1 kg",price:9999,old:12000,cat:"🌾 Bakaleya",emoji:"🧂"},
+  {id:"38",name:"Novot",unit:"1 kg",price:13000,old:16000,cat:"🍫 Shirinliklar",emoji:"🍫"},
+  {id:"39",name:"Banan",unit:"1 kg",price:20000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍌"},
+  {id:"40",name:"Ananas",unit:"1 dona",price:18000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍍"},
+  {id:"41",name:"Kivi",unit:"1 kg",price:25000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥝"},
+  {id:"42",name:"Apelsin",unit:"1 kg",price:19000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍊"},
+  {id:"43",name:"Mandarin",unit:"1 kg",price:24000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍊"},
+  {id:"44",name:"Limon",unit:"1 kg",price:20000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍋"},
+  {id:"45",name:"Uzum",unit:"1 kg",price:15000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍇"},
+  {id:"46",name:"Nok",unit:"1 kg",price:20000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍐"},
+  {id:"47",name:"Shaftoli",unit:"1 kg",price:3000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍑"},
+  {id:"48",name:"Anor",unit:"1 kg",price:17000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍎"},
+  {id:"49",name:"Qulupnay",unit:"1 kg",price:150000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍓"},
+  {id:"50",name:"Tarvuz",unit:"1 kg",price:50000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍉"},
+  {id:"51",name:"Qovun",unit:"1 kg",price:5000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍈"},
+  {id:"52",name:"Behi",unit:"1 kg",price:8000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍐"},
+  {id:"53",name:"Gilos",unit:"1 kg",price:40000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍒"},
+  {id:"54",name:"Kartoshka",unit:"1 kg",price:3000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥔"},
+  {id:"55",name:"Piyoz",unit:"1 kg",price:5000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🧅"},
+  {id:"56",name:"Sabzi",unit:"1 kg",price:7000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥕"},
+  {id:"57",name:"Pomidor",unit:"1 kg",price:15000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍅"},
+  {id:"58",name:"Bodring",unit:"1 kg",price:10000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥒"},
+  {id:"59",name:"Sarimsoq",unit:"1 kg",price:14000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🧄"},
+  {id:"60",name:"Karam",unit:"1 kg",price:10000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥬"},
+  {id:"61",name:"Qalampir",unit:"1 kg",price:5000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🫑"},
+  {id:"62",name:"Baqlajon",unit:"1 kg",price:6000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🍆"},
+  {id:"63",name:"Kabachok",unit:"1 kg",price:15000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥒"},
+  {id:"64",name:"Lavlagi",unit:"1 kg",price:5000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🥕"},
+  {id:"65",name:"Ko'kat (kashnich, shivit)",unit:"1 bog'",price:2000,old:0,cat:"🍎 Meva va sabzavot",emoji:"🌿"},
+  {id:"66",name:"Servelat",unit:"1 kg",price:45000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"67",name:"Pishirilgan kolbasa",unit:"1 kg",price:60000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"68",name:"Dudlangan kolbasa",unit:"1 kg",price:55000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"69",name:"Frankfurter sosiska",unit:"1 kg",price:40000,old:0,cat:"🌭 Kolbasa",emoji:"🌭"},
+  {id:"71",name:"Qaymoq 200 g",unit:"200 g",price:10000,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🥛"},
+  {id:"72",name:"Qaymoq 400 g",unit:"400 g",price:15000,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🥛"},
+  {id:"73",name:"Sariyog' 200 g",unit:"200 g",price:20000,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🧈"},
+  {id:"74",name:"Sariyog' 500 g",unit:"500 g",price:50000,old:0,cat:"🧈 Qatiq, qaymoq, sariyog'",emoji:"🧈"},
+  {id:"75",name:"O'simlik yog'i 1 l",unit:"1 l",price:18000,old:0,cat:"🫙 Yog'lar",emoji:"🫙"},
+  {id:"76",name:"O'simlik yog'i 5 l",unit:"5 l",price:75000,old:0,cat:"🫙 Yog'lar",emoji:"🫙"},
+  {id:"77",name:"Margarin 200 g",unit:"200 g",price:25000,old:0,cat:"🫙 Yog'lar",emoji:"🧈"},
+  {id:"78",name:"Napoleon tort",unit:"1 dona",price:15000,old:0,cat:"🎂 Tortlar",emoji:"🎂"},
+  {id:"79",name:"Medovik tort",unit:"1 dona",price:15000,old:0,cat:"🎂 Tortlar",emoji:"🎂"},
+  {id:"80",name:"Shokoladli tort",unit:"1 dona",price:15000,old:0,cat:"🎂 Tortlar",emoji:"🎂"},
+  {id:"81",name:"Chizkeyk",unit:"1 dona",price:20000,old:0,cat:"🎂 Tortlar",emoji:"🍰"},
+  {id:"82",name:"Bisquit tort",unit:"1 dona",price:20000,old:0,cat:"🎂 Tortlar",emoji:"🎂"},
+  {id:"83",name:"Qaymoqli tort",unit:"1 dona",price:25000,old:0,cat:"🎂 Tortlar",emoji:"🎂"},
+  {id:"84",name:"Sof ichimlik suvi",unit:"0.5 l",price:3000,old:0,cat:"💧 Suvlar",emoji:"💧"},
+  {id:"85",name:"Sof ichimlik suvi",unit:"1.5 l",price:5000,old:0,cat:"💧 Suvlar",emoji:"💧"},
+  {id:"86",name:"Sof ichimlik suvi",unit:"5 l",price:8000,old:0,cat:"💧 Suvlar",emoji:"💧"},
+  {id:"87",name:"Gazsiz mineral suv",unit:"0.5 l",price:3000,old:0,cat:"💧 Suvlar",emoji:"💧"},
+  {id:"88",name:"Gazli mineral suv",unit:"0.5 l",price:4000,old:0,cat:"💧 Suvlar",emoji:"💧"},
+  {id:"89",name:"Gazli mineral suv",unit:"1.5 l",price:5000,old:0,cat:"💧 Suvlar",emoji:"💧"}
+];
+
+// Rasmli mahsulotlar: id -> repodagi rasm fayli
+const IMG = {
+  "1":"non.jpg",
+  "2":"loggawiggler-bread-196511_1920.jpg",
+  "4":"tanrica-ai-generated-8711485_1920.png",
+  "5":"tuxum.jpg",
+  "9":"olma_cut.jpg",
+  "6":"milk.jpg", "7":"milk.jpg", "8":"milk.jpg", "36":"milk.jpg",
+  "10":"guruch.png", "11":"guruch.png", "12":"guruch.png",
+  "13":"kolbasa.png", "14":"kolbasa.png", "15":"kolbasa.png",
+  "30":"shokolad.png", "31":"shokolad.png", "32":"shokolad.png",
+  "33":"wikimediaimages-chocolate-2202123_1920.jpg"
+};
+
+// Kg yoki litr bilan sotiladigan mahsulotlar (summa bo'yicha olish mumkin)
+const WEIGHED = new Set(["4","9","10","11","12","13","14","15","35","37","38","39","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","66","67","68","69"]);
+
+const tg = window.Telegram && window.Telegram.WebApp;
+// Yangi yil rejimi: false qilib qo'ysangiz banner va qor chiqmaydi
+const NEWYEAR = true;
+if (NEWYEAR) {
+  document.getElementById('banner').style.display = 'block';
+  const box = document.getElementById('snow');
+  for (let i = 0; i < 40; i++) {
+    const f = document.createElement('span');
+    f.className = 'fl';
+    f.textContent = '❄';
+    f.style.left = (Math.random() * 100) + 'vw';
+    f.style.fontSize = (10 + Math.random() * 14) + 'px';
+    f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+    f.style.animationDuration = (6 + Math.random() * 8) + 's';
+    f.style.animationDelay = (-Math.random() * 10) + 's';
+    box.appendChild(f);
+  }
+}
+// Toshkent vaqti: 19:00 dan 07:00 gacha tungi rejim
+function isNight() {
+  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Tashkent" }).format(new Date()));
+  return h >= 19 || h < 7;
+}
+function applyTheme() {
+  const saved = localStorage.getItem("theme722");
+  const dark = saved ? saved === "dark" : isNight();
+  document.body.classList.toggle("dark", dark);
+  document.getElementById("themeBtn").textContent = dark ? "☀️" : "🌙";
+}
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const dark = !document.body.classList.contains("dark");
+  localStorage.setItem("theme722", dark ? "dark" : "light");
+  applyTheme();
+});
+document.body.classList.add("dark");
+if (tg) { tg.ready(); tg.expand(); }
+
+const BY_ID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+const ACTIVE = PRODUCTS.filter(p => p.price > 0);
+const CATS = [...new Set(ACTIVE.map(p => p.cat))];
+
+// Tayyor to'plamlar (test: skidka 10%). Narxlar keyin qo'shiladi.
+const BUNDLES = [
+  { id: "b1", name: "🍳 Nonushta to'plami", desc: "Non, sariyog', sut, qatiq", off: 10,
+    items: { "1": 1, "73": 1, "4": 1, "36": 1 } },
+  { id: "b2", name: "🍬 Shirinlik to'plami", desc: "Pecheniye, shokolad, ichimlik", off: 10,
+    items: { "27": 1, "32": 1, "17": 1 } },
+  { id: "b3", name: "🏠 Oila savati", desc: "Kolbasa, non, sut, guruch, yog'", off: 10,
+    items: { "13": 1, "1": 2, "4": 2, "12": 1, "75": 1 } }
+];
+const BTAB = "🎁 To'plamlar";
+let bund = JSON.parse(localStorage.getItem("bund722") || "{}");
+const saveBund = () => localStorage.setItem("bund722", JSON.stringify(bund));
+const bundleGoods = b => Object.entries(b.items).reduce((s, [id, q]) => s + BY_ID[id].price * q, 0);
+const bundlePrice = b => Math.floor(bundleGoods(b) * (1 - b.off / 100) / 100) * 100;
+// Savatda to'liq turgan to'plamlar soni (mahsulot olib tashlansa, chegirma ham kamayadi)
+function bundleCount(b) {
+  let n = bund[b.id] || 0;
+  for (const [id, q] of Object.entries(b.items)) n = Math.min(n, Math.floor(((cart[id] || 0) + 1e-6) / q));
+  return Math.max(0, n);
+}
+const bundleDisc = () => BUNDLES.reduce((s, b) => s + bundleCount(b) * (bundleGoods(b) - bundlePrice(b)), 0);
+function addBundle(bid, d) {
+  const b = BUNDLES.find(x => x.id === bid);
+  if (d > 0) {
+    for (const [id, q] of Object.entries(b.items)) cart[id] = (cart[id] || 0) + q;
+    bund[bid] = (bund[bid] || 0) + 1;
+  } else {
+    if (!bundleCount(b)) return;
+    for (const [id, q] of Object.entries(b.items)) {
+      cart[id] = (cart[id] || 0) - q;
+      if (cart[id] <= 0.001) delete cart[id];
+    }
+    bund[bid] = Math.max(0, (bund[bid] || 0) - 1);
+    if (!bund[bid]) delete bund[bid];
+  }
+  save(); saveBund(); render();
+}
+function bundleCards() {
+  return BUNDLES.map(b => {
+    const n = bundleCount(b);
+    const items = Object.entries(b.items).map(([id, q]) => `${BY_ID[id].name} ${qtyText(BY_ID[id], q)}`).join(", ");
+    return `
+    <div class="card" style="background:#fff3b0">
+      <div class="emoji">🎁</div>
+      <div class="name">${b.name}</div>
+      <div class="unit">${b.desc}</div>
+      <div class="unit">${items}</div>
+      <div><span class="old">${fmt(bundleGoods(b))}</span><span class="badge">−${b.off}%</span></div>
+      <div class="price">${fmt(bundlePrice(b))}</div>
+      <div class="qty">
+        <button data-bid="${b.id}" data-bd="-1">−</button>
+        <span>${n} ta</span>
+        <button data-bid="${b.id}" data-bd="1">+</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// Har bo'limning rangi (kartochka va bo'lim tugmasi uchun)
+const CAT_BG = {
+  "🍞 Non": "#fff3b0",
+  "🥛 Sut mahsulotlari": "#ffffff",
+  "🍎 Meva va sabzavot": "#d9f2d0",
+  "🌾 Bakaleya": "#f3e3c7",
+  "🌭 Kolbasa": "#ffd6d6",
+  "🥤 Ichimliklar": "#d6e9ff",
+  "🍪 Pecheniya mahsulotlari": "#ffe3c2",
+  "🍫 Shirinliklar": "#ead6f5",
+  "🥩 Go'sht mahsulotlari": "#f7c9c9",
+  "🧈 Qatiq, qaymoq, sariyog'": "#fff8dc",
+  "🫙 Yog'lar": "#f5efd6",
+  "💧 Suvlar": "#d8f0ff",
+  "🎂 Tortlar": "#ffe0ef"
+};
+let cat = "Hammasi";
+let search = "";
+let cart = JSON.parse(localStorage.getItem("cart722") || "{}");
+
+const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+const norm = s => s.toLowerCase().replace(/[-\s]/g, "");
+const save = () => localStorage.setItem("cart722", JSON.stringify(cart));
+const baseUnit = p => p.unit.endsWith(" l") ? "l" : "kg";
+const qtyText = (p, q) => WEIGHED.has(p.id) ? `${q.toFixed(2)} ${baseUnit(p)}` : `${Math.round(q)} ta`;
+const cartGoods = () => Object.entries(cart).reduce((s, [id, q]) => s + BY_ID[id].price * q, 0);
+const cartTotal = () => Math.max(0, cartGoods() - bundleDisc());
+
+function change(id, d) {
+  cart[id] = (cart[id] || 0) + d;
+  if (cart[id] <= 0.001) delete cart[id];
+  save();
+  render();
+}
+
+function render() {
+  document.getElementById("cats").innerHTML =
+    ["Hammasi", ...CATS, BTAB].map(c =>
+      `<button class="cat ${c === cat ? "on" : ""}" style="background:${CAT_BG[c] || 'var(--card)'}" data-c="${c}">${c}</button>`).join("");
+
+  const q = norm(search);
+  const list = ACTIVE.filter(p =>
+    (cat === "Hammasi" || p.cat === cat) && (!q || norm(p.name).includes(q)));
+
+  document.getElementById("grid").innerHTML = cat === BTAB ? bundleCards() : list.map(p => {
+    const have = cart[p.id] || 0;
+    return `
+    <div class="card" style="background:${CAT_BG[p.cat] || 'var(--card)'}">
+      ${IMG[p.id]
+        ? `<img src="${IMG[p.id]}" alt="${p.name}">`
+        : `<div class="emoji">${p.emoji}</div>`}
+      <div class="name">${p.name}</div>
+      <div class="unit">${p.unit}</div>
+      ${p.old > p.price ? `<div><span class="old">${fmt(p.old)}</span><span class="badge">🔥 Aksiya</span></div>` : ""}
+      <div class="price">${fmt(p.price)}</div>
+      <div class="qty">
+        <button data-id="${p.id}" data-d="-1">−</button>
+        <span>${have ? qtyText(p, have) : 0}</span>
+        <button data-id="${p.id}" data-d="1">+</button>
+      </div>
+      ${WEIGHED.has(p.id) ? `<input class="amt" data-amt="${p.id}" type="number" inputmode="numeric" placeholder="Summa, so'm">` : ""}
+    </div>`;
+  }).join("");
+
+  document.getElementById("empty").style.display = (cat === BTAB || list.length) ? "none" : "block";
+
+  const bar = document.getElementById("bar");
+  const n = Object.keys(cart).length;
+  if (n) {
+    bar.style.display = "block";
+    bar.textContent = `🧺 ${n} xil · ${fmt(cartTotal())} — Buyurtma berish`;
+  } else {
+    bar.style.display = "none";
+  }
+}
+
+const DELIVERY_MIN = 50000, DELIVERY_FEE = 5000, FREE_FROM = 100000, BONUS_FROM = 200000;
+const BONUS_TEXT = "0.5 l ichimlik yoki 1.5 l suv";
+let dtype = "delivery";
+let pay = "cash";
+const PROF = JSON.parse(localStorage.getItem("prof722") || "{}");
+
+function isOpen() {
+  const h = parseInt(new Date().toLocaleString("en-US", { timeZone: "Asia/Tashkent", hour: "2-digit", hourCycle: "h23" }), 10);
+  return h >= 7 || h < 2;
+}
+
+function renderSummary() {
+  const ids = Object.keys(cart);
+  if (!ids.length) { showShop(); return; }
+  const bLines = BUNDLES.filter(b => bundleCount(b) > 0).map(b => {
+    const n = bundleCount(b);
+    return `<div class="line" style="align-items:center">
+      <span style="flex:1">🎁 ${b.name} — ${n} ta</span>
+      <span style="white-space:nowrap">
+        <button data-bid="${b.id}" data-bd="-1" style="border:none;background:var(--card);border-radius:8px;padding:4px 10px">−</button>
+        <button data-bid="${b.id}" data-bd="1" style="border:none;background:var(--card);border-radius:8px;padding:4px 10px">+</button>
+      </span>
+      <span style="min-width:90px;text-align:right">${fmt(bundlePrice(b) * n)}</span></div>`;
+  }).join("");
+  const disc = bundleDisc();
+  const dLine = disc ? `<div class="line"><span style="flex:1">🎁 To'plam chegirmasi</span><span style="min-width:90px;text-align:right">−${fmt(disc)}</span></div>` : "";
+  document.getElementById("summary").innerHTML = bLines + ids.map(id => {
+    const p = BY_ID[id], q = cart[id];
+    return `<div class="line" style="align-items:center">
+      <span style="flex:1">${p.name} — ${qtyText(p, q)}</span>
+      <span style="white-space:nowrap">
+        <button data-sid="${id}" data-sd="-1" style="border:none;background:var(--card);border-radius:8px;padding:4px 10px">−</button>
+        <button data-sid="${id}" data-sd="1" style="border:none;background:var(--card);border-radius:8px;padding:4px 10px">+</button>
+        <button data-sid="${id}" data-sd="0" style="border:none;background:var(--card);border-radius:8px;padding:4px 10px">🗑</button>
+      </span>
+      <span style="min-width:90px;text-align:right">${fmt(p.price * q)}</span></div>`;
+  }).join("") + dLine;
+}
+
+function editLine(id, dir) {
+  if (dir === 0) {
+    delete cart[id];
+  } else {
+    const step = WEIGHED.has(id) ? 0.5 : 1;
+    cart[id] = (cart[id] || 0) + dir * step;
+    if (cart[id] <= 0.001) delete cart[id];
+  }
+  save();
+  renderSummary();
+  if (Object.keys(cart).length) refreshCheckout();
+}
+
+function showCheckout() {
+  renderSummary();
+  document.getElementById("phone").value = PROF.phone || "";
+  document.getElementById("addr").value = PROF.addr || "";
+  document.getElementById("shop").style.display = "none";
+  document.getElementById("nav").style.display = "none";
+  document.getElementById("bar").style.display = "none";
+  document.getElementById("checkout").style.display = "block";
+  refreshCheckout();
+}
+
+function refreshCheckout() {
+  const total = cartTotal();
+  const isDel = dtype === "delivery";
+  document.getElementById("t-del").classList.toggle("on", isDel);
+  document.getElementById("t-pick").classList.toggle("on", !isDel);
+  document.getElementById("p-cash").classList.toggle("on", pay === "cash");
+  document.getElementById("p-card").classList.toggle("on", pay === "card");
+  document.getElementById("addrbox").style.display = isDel ? "block" : "none";
+  document.getElementById("saved").style.display = PROF.addr ? "inline-block" : "none";
+
+  let note, fee = 0, ok = true;
+  if (isDel) {
+    if (total < DELIVERY_MIN) {
+      note = `⚠️ Yetkazib berish uchun minimal summa ${fmt(DELIVERY_MIN)}. Yana ${fmt(DELIVERY_MIN - total)} kerak yoki "Olib ketish"ni tanlang.`;
+      ok = false;
+    } else {
+      fee = total >= FREE_FROM ? 0 : DELIVERY_FEE;
+      note = fee === 0 ? "🛵 Yetkazib berish: bepul" : `🛵 Yetkazib berish haqi: ${fmt(fee)}`;
+    }
+  } else {
+    note = "🏃 Do'kondan olib keting, yetkazib berish haqi yo'q";
+  }
+  document.getElementById("feeinfo").textContent = note;
+  document.getElementById("total").textContent = "Jami: " + fmt(total + fee);
+
+  let extra = `🏆 Bu xarid uchun +${Math.floor(total / 10000)} ball`;
+  if (total >= BONUS_FROM) extra += `\n🎁 Sovg'a: ${BONUS_TEXT}`;
+  document.getElementById("bonusinfo").textContent = extra;
+
+  const open = isOpen();
+  document.getElementById("hours").textContent = open
+    ? "🟢 Hozir ochiq (07:00–02:00)"
+    : "🔴 Hozir yopiq. Soat 07:00 da ochiladi";
+  document.getElementById("send").disabled = !open || !ok;
+}
+
+function showShop() {
+  document.getElementById("checkout").style.display = "none";
+  document.getElementById("shop").style.display = "block";
+  document.getElementById("nav").style.display = "flex";
+  render();
+}
+
+function submit() {
+  const phone = document.getElementById("phone").value.trim();
+  const addr = document.getElementById("addr").value.trim();
+  const total = cartTotal();
+  if (!isOpen()) { alert("Hozir do'kon yopiq (07:00–02:00)"); return; }
+  if (phone.replace(/\D/g, "").length < 9) { alert("Telefon raqamini to'g'ri kiriting"); return; }
+  if (dtype === "delivery") {
+    if (total < DELIVERY_MIN) { alert(`Yetkazib berish uchun minimal summa ${fmt(DELIVERY_MIN)}`); return; }
+    if (!addr) { alert("Manzilni yozing"); return; }
+    PROF.addr = addr;
+  }
+  PROF.phone = phone;
+  localStorage.setItem("prof722", JSON.stringify(PROF));
+  const payload = {
+    phone,
+    type: dtype,
+    pay,
+    addr: dtype === "delivery" ? addr : "",
+    items: Object.entries(cart).map(([id, q]) => ({ id, q: Math.round(q * 1000) / 1000 })),
+    total,
+    disc: Math.round(bundleDisc()),
+    note: (document.getElementById("note").value || "").trim().slice(0, 300)
+  };
+  const data = JSON.stringify(payload);
+  if (!tg) { alert(data); return; }
+  const saved = { ...cart }, savedBund = { ...bund };
+  cart = {}; bund = {};
+  save(); saveBund();
+  try {
+    tg.sendData(data);
+  } catch (e) {
+    cart = saved; bund = savedBund;
+    save(); saveBund();
+    alert("Xatolik yuz berdi, qayta urinib ko'ring.");
+  }
+}
+
+document.getElementById("cats").addEventListener("click", e => {
+  const b = e.target.closest("[data-c]");
+  if (b) { cat = b.dataset.c; render(); }
+});
+document.getElementById("summary").addEventListener("click", e => {
+  const bb = e.target.closest("[data-bid]");
+  if (bb) { addBundle(bb.dataset.bid, parseInt(bb.dataset.bd, 10)); renderSummary(); refreshCheckout(); return; }
+  const b = e.target.closest("[data-sid]");
+  if (b) editLine(b.dataset.sid, parseInt(b.dataset.sd, 10));
+});
+document.getElementById("grid").addEventListener("click", e => {
+  const bb = e.target.closest("[data-bid]");
+  if (bb) { addBundle(bb.dataset.bid, parseInt(bb.dataset.bd, 10)); return; }
+  const b = e.target.closest("[data-id]");
+  if (b) change(b.dataset.id, parseInt(b.dataset.d, 10));
+});
+document.getElementById("grid").addEventListener("change", e => {
+  const inp = e.target.closest("[data-amt]");
+  if (!inp) return;
+  const id = inp.dataset.amt;
+  const sum = Math.round(Number(inp.value));
+  if (sum >= 1000) {
+    cart[id] = sum / BY_ID[id].price;
+    save();
+    render();
+  } else if (inp.value) {
+    alert("Kamida 1000 so'm kiriting");
+  }
+});
+document.getElementById("search").addEventListener("input", e => {
+  search = e.target.value; render();
+});
+document.getElementById("bar").addEventListener("click", showCheckout);
+document.getElementById("nav").addEventListener("click", e => {
+  const b = e.target.closest("[data-nav]");
+  if (!b) return;
+  const k = b.dataset.nav;
+  if (k === "home") { cat = "Hammasi"; search = ""; document.getElementById("search").value = ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  if (k === "cats") { document.getElementById("cats").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  if (k === "bund") { cat = BTAB; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  if (k === "cart") { if (Object.keys(cart).length) showCheckout(); else alert("Savat bo'sh"); }
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+});
+document.getElementById("back").addEventListener("click", showShop);
+document.getElementById("send").addEventListener("click", submit);
+document.getElementById("t-del").addEventListener("click", () => { dtype = "delivery"; refreshCheckout(); });
+document.getElementById("t-pick").addEventListener("click", () => { dtype = "pickup"; refreshCheckout(); });
+document.getElementById("p-cash").addEventListener("click", () => { pay = "cash"; refreshCheckout(); });
+document.getElementById("p-card").addEventListener("click", () => { pay = "card"; refreshCheckout(); });
+document.getElementById("saved").addEventListener("click", () => {
+  document.getElementById("addr").value = PROF.addr || "";
+});
+
+render();
+</script>
+<nav id="nav">
+  <button data-nav="home" class="on"><span class="ic">🏠</span>Bosh sahifa</button>
+  <button data-nav="cats"><span class="ic">🗂</span>Katalog</button>
+  <button data-nav="bund"><span class="ic">🎁</span>To'plamlar</button>
+  <button data-nav="cart"><span class="ic">🛒</span>Savat</button>
+</nav>
+</body>
+</html>
