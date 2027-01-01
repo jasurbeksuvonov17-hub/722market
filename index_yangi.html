@@ -68,31 +68,38 @@ body::before{content:"722 MARKET";position:fixed;top:50%;left:50%;transform:tran
 #garland{position:fixed;top:0;left:0;right:0;height:16px;pointer-events:none;z-index:30;
   background:radial-gradient(circle,#ffcc33 3px,transparent 4px) 0 0/30px 16px repeat-x}
 #themeBtn{display:none !important}
-body{background:radial-gradient(circle at top,#5a2418 0%,#2a0f0b 55%,#1a0806 100%) !important;color:#f6e6d2 !important;padding-bottom:150px !important}
+body{background:radial-gradient(circle at top,#1b3f8f 0%,#0E2A6B 55%,#081A44 100%) !important;color:#ffffff !important;padding-bottom:150px !important}
 body::before{opacity:.05 !important}
-h1{font-family:Georgia,'Times New Roman',serif !important;color:#f5d49a !important;letter-spacing:.5px;text-align:center;font-weight:400 !important}
+h1{font-family:Georgia,'Times New Roman',serif !important;color:#ffffff !important;letter-spacing:.5px;text-align:center;font-weight:400 !important}
 #search{background:rgba(255,255,255,.08) !important;border:1px solid rgba(231,180,106,.2) !important;color:#fff !important;border-radius:999px !important;padding:12px 16px !important}
-.cat{background:rgba(255,255,255,.08) !important;color:#f6e6d2 !important;border:none !important;border-radius:999px !important}
-.cat.on{background:#e7b46a !important;color:#2a0f0b !important}
-.card{background:rgba(255,255,255,.06) !important;color:#f6e6d2 !important;border:1px solid rgba(231,180,106,.18) !important;border-radius:22px !important;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.cat{background:rgba(255,255,255,.12) !important;color:#ffffff !important;border:none !important;border-radius:999px !important}
+.cat.on{background:#E02B2B !important;color:#ffffff !important}
+.card{background:rgba(255,255,255,.06) !important;color:#f6e6d2 !important;border:1px solid rgba(224,43,43,.35) !important;border-radius:22px !important;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .card .emoji{background:rgba(255,255,255,.08);border-radius:18px;height:120px;display:flex;align-items:center;justify-content:center;font-size:56px}
 .card .name{font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#fff}
-.card .unit{color:#c9a98a}
-.card .old{color:#c9a98a}
-.card .price{color:#f5d49a;font-weight:700}
-.card .badge{background:#e7b46a !important;color:#2a0f0b !important}
-.card .qty button{background:#e7b46a !important;color:#2a0f0b !important;border-radius:999px !important}
+.card .unit{color:#c7d4f0}
+.card .old{color:#c7d4f0}
+.card .price{color:#ffffff;font-weight:700}
+.card .badge{background:#E02B2B !important;color:#ffffff !important}
+.card .qty button{background:#E02B2B !important;color:#ffffff !important;border-radius:999px !important}
 .card .qty span{color:#fff}
-.primary{background:#e7b46a !important;color:#2a0f0b !important;border-radius:999px !important}
-.bar{background:#e7b46a !important;color:#2a0f0b !important;border-radius:999px !important;bottom:88px !important;left:12px !important;right:12px !important;width:auto !important}
-#nav{position:fixed;left:12px;right:12px;bottom:12px;height:64px;border-radius:26px;background:rgba(30,12,10,.94);border:1px solid rgba(231,180,106,.22);display:flex;justify-content:space-around;align-items:center;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-#nav button{background:none;border:none;color:#c9a98a;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1}
-#nav button.on{color:#f5d49a}
+.primary{background:#E02B2B !important;color:#ffffff !important;border-radius:999px !important}
+.bar{background:#E02B2B !important;color:#ffffff !important;border-radius:999px !important;bottom:88px !important;left:12px !important;right:12px !important;width:auto !important}
+#nav{position:fixed;left:12px;right:12px;bottom:12px;height:64px;border-radius:26px;background:rgba(8,26,68,.95);border:1px solid rgba(224,43,43,.45);display:flex;justify-content:space-around;align-items:center;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#nav button{background:none;border:none;color:#c7d4f0;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1}
+#nav button.on{color:#ffffff}
 #nav .ic{font-size:20px}
 </style>
 </head>
 <body>
 <div id="garland"></div>
+<nav id="nav">
+  <button data-nav="home" class="on"><span class="ic">🏠</span>Bosh sahifa</button>
+  <button data-nav="cats"><span class="ic">🗂</span>Katalog</button>
+  <button data-nav="bund"><span class="ic">🎁</span>To'plamlar</button>
+  <button data-nav="cart"><span class="ic">🛒</span>Savat</button>
+</nav>
+
 
 <div id="snow"></div>
 
@@ -618,11 +625,5 @@ document.getElementById("saved").addEventListener("click", () => {
 
 render();
 </script>
-<nav id="nav">
-  <button data-nav="home" class="on"><span class="ic">🏠</span>Bosh sahifa</button>
-  <button data-nav="cats"><span class="ic">🗂</span>Katalog</button>
-  <button data-nav="bund"><span class="ic">🎁</span>To'plamlar</button>
-  <button data-nav="cart"><span class="ic">🛒</span>Savat</button>
-</nav>
 </body>
 </html>
